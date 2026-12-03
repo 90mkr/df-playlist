@@ -50,6 +50,38 @@ img{display:block}
 .hero .go{display:inline-flex;align-items:center;gap:6px;margin-top:18px;height:36px;padding:0 16px 0 12px;border-radius:99px;background:#fff;color:#111;font-weight:700;font-size:13px}
 .hero .go svg{width:16px;height:16px}
 
+/* 홈 맨 위: 내 재생목록 */
+.hello h1{font-size:27px}
+.hello small{margin:6px 0 0}
+.myhero{position:relative;display:block;width:100%;height:196px;border-radius:var(--r);overflow:hidden;text-align:left;margin-bottom:10px;cursor:pointer}
+.myhero .ph1{position:absolute;inset:0;background:#2a2b35 center/cover;transform:scale(1.08)}
+.myhero .sh1{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,15,20,.05) 0%,rgba(14,15,20,.25) 40%,rgba(14,15,20,.88) 100%)}
+.myhero .in{position:absolute;left:18px;right:18px;bottom:16px;display:flex;align-items:flex-end;gap:12px}
+.myhero .tx{flex:1;min-width:0}
+.myhero em{font-style:normal;display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.18);margin-bottom:8px}
+.myhero h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.04em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.myhero p{margin:3px 0 0;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.myhero .pb{width:52px;height:52px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;flex:none}
+.myhero .pb svg{width:22px;height:22px;margin-left:2px}
+.myhero .ed2{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(14,15,20,.45);display:flex;align-items:center;justify-content:center}
+.myhero .ed2 svg{width:17px;height:17px}
+.mygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:30px}
+.mycard{text-align:left;cursor:pointer;min-width:0}
+.mycard .cv{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#22232c;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.mycard .cv i{background:center/cover}
+.mycard .cv.one i{grid-column:1/3;grid-row:1/3}
+.mycard .cv .pl2{position:absolute;right:7px;bottom:7px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;display:flex;align-items:center;justify-content:center}
+.mycard .cv .pl2 svg{width:15px;height:15px;margin-left:2px}
+.mycard b{display:block;font-size:14px;font-weight:700;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mycard span{font-size:11.5px;color:var(--tx3)}
+.mycard.new .cv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:transparent;border:1px dashed rgba(255,255,255,.18);color:var(--tx2);font-size:12.5px}
+.mycard.new .cv svg{width:26px;height:26px}
+.myempty{position:relative;overflow:hidden;border-radius:var(--r);padding:26px 20px 22px;background:linear-gradient(140deg,#262a52 0%,#3b2d6b 100%);margin-bottom:30px}
+.myempty h2{margin:0;font-size:21px;font-weight:300;letter-spacing:-.035em;line-height:1.3}.myempty h2 b{font-weight:800}
+.myempty p{margin:6px 0 16px;font-size:12.5px;opacity:.75;max-width:66%}
+.myempty .art2{position:absolute;right:-4px;bottom:-6px;width:130px;height:130px;opacity:.9}
+.myempty .go{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px 0 12px;border-radius:99px;background:#fff;color:#111;font-weight:700;font-size:13px}
+.myempty .go svg{width:16px;height:16px}
 /* 구역 제목 */
 .sec{margin-bottom:30px}
 .sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
@@ -291,10 +323,10 @@ img{display:block}
       <div style="display:flex;gap:2px"><button class="icbtn" onclick="openBackup()" aria-label="백업·복구"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5" fill="rgba(255,255,255,.06)"/><path d="M12 4v10.5M8 10.5l4 4 4-4"/></svg></button><button class="icbtn" onclick="openGiftMaker()" aria-label="음악 선물하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5" fill="rgba(255,255,255,.06)"/><path d="M2.5 6.2h19V9h-19z"/><path d="M12 6.2v14.3"/><path d="M12 6.2c-1.5-3.6-5.6-3.4-5.1-.9.3 1.2 3 .9 5.1.9zM12 6.2c1.5-3.6 5.6-3.4 5.1-.9-.3 1.2-3 .9-5.1.9z"/></svg></button></div>
     </header>
     <section class="hello">
-      <small id="hTime"></small>
-      <h1 id="hText"></h1>
+      <h1><b>내</b> 재생목록</h1>
+      <small id="hSub"></small>
     </section>
-    <button class="hero" id="hero"></button>
+    <div id="homeTop"></div>
 
     <section class="sec">
       <div class="sh"><h3><b>상황별</b> 재생</h3></div>
@@ -304,11 +336,6 @@ img{display:block}
     <section class="sec" id="recentSec" style="display:none">
       <div class="sh"><h3><b>최근</b> 들은 곡</h3></div>
       <div class="row" id="recent"></div>
-    </section>
-
-    <section class="sec">
-      <div class="sh"><h3><b>내</b> 재생목록</h3><button onclick="go('lists')">전체 보기</button></div>
-      <div class="lists" id="homeLists"></div>
     </section>
 
     <section class="sec">
@@ -456,20 +483,30 @@ function recommend(){
   if(h<21)return['gym','퇴근 후','<b>퇴근 후</b><br>운동하기 좋은 시간'];
   return['rain','하루의 끝','<b>밤에는</b><br>감성 한 스푼'];
 }
+const IC_PL='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>';
 function renderHome(){
-  const [k,when,txt]=recommend(),m=MOODS.find(x=>x.k===k);
-  const now=new Date();
-  $('hTime').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 · ${when}`;
-  $('hText').innerHTML=txt;
-  $('hero').innerHTML=`<div class="bg" style="background:${m.g}"></div><div class="art">${ART[k].replace('viewBox','width="150" height="150" viewBox')}</div>
-    <div class="in"><em>지금 추천</em><h2>${m.n}</h2><p>${m.d} · ${moodQueue(k).length}곡</p>
-    <span class="go"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>바로 재생</span></div>`;
-  $('hero').onclick=()=>playMood(k,0);
+  const L=S.lists,songs=L.reduce((a,l)=>a+l.tracks.length,0);
+  $('hSub').textContent=L.length?`목록 ${L.length}개 · ${songs}곡`:'듣고 싶은 곡을 모아 나만의 목록을 만들어요';
+  let h='';
+  if(!L.length){h=`<div class="myempty"><svg class="art2" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="30" height="36" rx="3" fill="rgba(255,255,255,.1)"/><path d="M14 23h18M14 30h18M14 37h11"/><circle cx="44" cy="44" r="6" fill="rgba(255,255,255,.18)"/><path d="M50 44V24l6 2"/></svg>
+    <h2>나만의 첫 재생목록을<br><b>만들어 보세요</b></h2><p>곡을 검색해서 담으면 여기 맨 위에 늘 보여요</p>
+    <button class="go" onclick="newList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>새 재생목록</button></div>`}
+  else{const f=L[0],c0=f.tracks[0];
+    h=`<div class="myhero" onclick="${f.tracks.length?'playList(0,0)':'openList(0)'}"><div class="ph1" style="${c0?`background-image:url(https://i.ytimg.com/vi/${c0.id}/hqdefault.jpg)`:''}"></div><div class="sh1"></div>
+      <button class="ed2" onclick="event.stopPropagation();openList(0)" aria-label="목록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h10M4 12h10M4 17h6"/><path d="m15.5 17.5 1.8 1.8 3.7-4.3"/></svg></button>
+      <div class="in"><div class="tx"><em>MY LIST</em><h2>${esc(f.name)}</h2><p>${f.tracks.length}곡${c0?' · '+esc(c0.t):''}</p></div>${f.tracks.length?`<span class="pb">${IC_PL}</span>`:''}</div></div>`;
+    const rest=L.slice(1,4);
+    h+=`<div class="mygrid">`+rest.map((l,k)=>{const i=k+1,c=l.tracks.slice(0,4);
+      const cv=c.length>=4?c.map(t=>`<i style="background-image:url(${th(t.id)})"></i>`).join(''):c.length?`<i style="background-image:url(https://i.ytimg.com/vi/${c[0].id}/hqdefault.jpg)"></i>`:''||`<svg viewBox="0 0 24 24" fill="none" stroke="#6E7180" stroke-width="1.3" style="grid-column:1/3;grid-row:1/3;width:28px;height:28px;margin:auto"><circle cx="9" cy="17" r="3"/><path d="M12 17V5l7 2"/></svg>`;
+      return`<div class="mycard" onclick="openList(${i})"><div class="cv ${c.length&&c.length<4?'one':''}">${cv}${l.tracks.length?`<button class="pl2" onclick="event.stopPropagation();playList(${i},0)" aria-label="재생">${IC_PL}</button>`:''}</div><b>${esc(l.name)}</b><span>${l.tracks.length}곡</span></div>`}).join('')
+      +`<div class="mycard new" onclick="newList()"><div class="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 5v14M5 12h14"/></svg>새 목록</div></div>`
+      +(L.length>4?`<div class="mycard new" onclick="go('lists')"><div class="cv">전체 ${L.length}개 보기</div></div>`:'')+`</div>`}
+  $('homeTop').innerHTML=h;
+  const k='';
   $('moods').innerHTML=MOODS.map(x=>{const mc=moodCfg(x.k).mine.length;return`<div class="mood" role="button" onclick="playMood('${x.k}',0)"><div class="bg" style="background:${x.g}"></div>${ART[x.k].replace('<svg','<svg class="mi"')}<b>${x.n}${x.k===k?'<i class="now">추천</i>':''}</b><span>${x.d}</span>${mc?`<i class="mine" style="font-style:normal">내 곡 ${mc}</i>`:''}<button class="ed" onclick="event.stopPropagation();editMood('${x.k}')" aria-label="${x.n} 목록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h10M4 12h10M4 17h6"/><path d="m15.5 17.5 1.8 1.8 3.7-4.3"/></svg></button></div>`}).join('');
   // 최근
   $('recentSec').style.display=S.recent.length?'':'none';
   $('recent').innerHTML=S.recent.slice(0,12).map((r,i)=>`<button class="tk" onclick="playRecent(${i})"><div class="th" style="background-image:url(${th(r.id)})"></div><b>${esc(r.t)}</b><span>${esc(r.a||'')}</span></button>`).join('');
-  $('homeLists').innerHTML=listsHTML(S.lists.slice(0,3))+`<button class="add" onclick="newList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>새 재생목록 만들기</button>`;
 }
 function listsHTML(arr){
   return arr.map(l=>{const i=S.lists.indexOf(l);const c=l.tracks.slice(0,4);
