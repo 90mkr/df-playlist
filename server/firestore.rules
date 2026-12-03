@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // 선물 보관 (번호를 아는 사람만 하나씩 열람)
+    match /gifts/{id} {
+      allow get: if true;
+      allow list, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['c','at'])
+                    && request.resource.data.c is string
+                    && request.resource.data.c.size() < 4000;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['op'])
+                    && request.resource.data.op is timestamp;
+    }
+    // AI 노래 주문은 서버만 읽고 씀
+    match /orders/{id} { allow read, write: if false; }
+  }
+}

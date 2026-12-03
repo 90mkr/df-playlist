@@ -1,0 +1,7 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // 노래 파일은 서버만 올리고, 받는 사람은 토큰 붙은 주소로만 들음
+    match /{all=**} { allow read, write: if false; }
+  }
+}
