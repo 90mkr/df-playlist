@@ -311,6 +311,10 @@ img{display:block}
 .ait{flex:1}.ait small{display:block;font-size:10.5px;opacity:.8}.ait b{display:block;font-size:16px;margin:2px 0 8px;letter-spacing:-.02em}.aibar{height:3px;border-radius:2px;background:rgba(255,255,255,.3)}.aibar i{display:block;height:100%;width:0;border-radius:2px;background:#fff}
 .aiw .eq{height:24px;margin:0}.aiw .eq i{animation-play-state:paused;height:20%}.aiw .eq.on i{animation-play-state:running}
 .cly{margin-top:16px;border-top:1px solid rgba(0,0,0,.1);padding-top:10px}.cly summary{font-size:12.5px;font-weight:700;cursor:pointer;list-style:none}.cly div{white-space:pre-wrap;font-size:13px;line-height:1.7;margin-top:8px;opacity:.85}.cly em{font-style:normal;font-size:11px;font-weight:700;opacity:.6}
+.btns.b3{grid-template-columns:1fr 1fr .8fr}
+.undo{display:block;margin:-8px 0 16px;font-size:12.5px;color:#B9A8FF;padding:4px 0}
+.gi .gio{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;padding:0;background:none}
+.gi .gx{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--tx3);border-radius:50%}.gi .gx svg{width:16px;height:16px}
 .gstage .to{display:block;width:100%;max-width:340px;font-size:13px;line-height:1.45;color:#C9CAD3;margin:0 0 10px;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 .gstage .hd{display:block;width:100%;max-width:340px;color:#fff;font-size:24px;font-weight:300;letter-spacing:-.035em;text-align:center;margin:0 0 46px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}.gstage .hd b{font-weight:800}.gstage .hd span{display:block}
 .envw{position:relative;width:280px;height:190px;cursor:pointer;perspective:900px}
@@ -418,6 +422,7 @@ img{display:block}
     <div class="ph"><h1><b>음악</b> 선물함</h1><p>보낸 선물과 받은 선물을 모아 둬요</p></div>
     <button class="btn" onclick="openGiftMaker()" style="margin-bottom:28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>새 음악 선물 만들기</button>
     <button class="aicta" onclick="openAiSong()"><div class="aic-l"><small>NEW · AI 작곡</small><b>마음을 담은 <em>노래</em>를<br>만들어 선물해요</b><span>약 2분 · 다시 만들기 2번 · 4,900원</span></div><div class="aic-r"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10 34c4-10 8-10 12 0s8 10 12 0 8-10 12 0 6 6 8 4"/><path d="M14 46h36" opacity=".35"/><circle cx="46" cy="16" r="5"/><path d="M51 16V4l6 2"/></svg></div></button>
+    <div class="sec" id="aiSec" style="display:none"><div class="sh"><h3><b>만들던</b> 노래</h3></div><div class="gl" id="aiList"></div></div>
     <div class="sec"><div class="sh"><h3><b>보낸</b> 선물</h3></div><div class="gl" id="sentList"></div></div>
     <div class="sec"><div class="sh"><h3><b>받은</b> 선물</h3></div><div class="gl" id="gotList"></div></div>
   </div>
@@ -586,6 +591,9 @@ async function checkOpened(){if(Date.now()-opChk<15000)return;opChk=Date.now();c
   await Promise.all(todo.map(async g=>{try{const d=await fsGet(g.sid);if(d.op){g.op=d.op;ch=true}}catch(e){}}));if(ch){save();if($('v-gift').classList.contains('on'))renderGift()}}
 function giftLabel(g){return g.au?'AI 노래 · '+(g.ti||''):(g.s[0]?g.s[0][1]+(g.s.length>1?` 외 ${g.s.length-1}곡`:''):'')}
 function renderGift(){setTimeout(checkOpened,50);
+  const dr=(S.songs||[]).map((o,i)=>[o,i]).filter(([o])=>!o.sent);$('aiSec').style.display=dr.length?'':'none';
+  $('aiList').innerHTML=dr.map(([o,i])=>{const T=THEMES[o.th]||THEMES[0],st=o.v&&o.v.length?`노래 ${o.v.length}곡 · 다시 만들기 ${Math.max(0,o.left)}번 남음`:o.id?'결제 완료 · 노래 만들기 전':o.step>=2?'가사 저장됨 · 결제 전':'내용 적는 중';
+   return`<div class="gi"><button class="gio" onclick="openAiSong(${i})"><div class="sw" style="background:${T.bg};color:${T.ac}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></div><div class="tt"><b>${esc(bare(o.to)||'받는 분 미정')}${bare(o.to)?(hasB(bare(o.to))?'을':'를')+' 위한 노래':''}</b><span>${st} · ${o.at||''}</span></div></button>${o.id?'':`<button class="gx" onclick="aiDel(${i})" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button>`}</div>`}).join('');
   const it=(g,i,kind)=>{const T=THEMES[g.th]||THEMES[0];return`<button class="gi" onclick="${kind==='s'?`sentMenu(${i})`:`openGot(${i})`}"><div class="sw" style="background:${T.bg};color:${T.ac}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></div><div class="tt"><b>${kind==='s'?esc(g.to?(/(에게|께)$/.test(g.to.trim())?g.to.trim():g.to.trim()+'에게'):'받는 분에게'):esc(g.fr||'누군가')+'에게서'}</b><span>${esc(giftLabel(g))} · ${g.at||''}</span></div>${kind==='s'&&g.sid?`<em class="op${g.op?' on':''}">${g.op?'열어 봄':'안 열어 봄'}</em>`:''}</button>`};
   $('sentList').innerHTML=S.sent.length?S.sent.map((g,i)=>it(g,i,'s')).join(''):'<div class="empty" style="padding:16px">아직 보낸 선물이 없어요</div>';
   $('gotList').innerHTML=S.got.length?S.got.map((g,i)=>it(g,i,'g')).join(''):'<div class="empty" style="padding:16px">받은 선물은 링크를 열면 여기 모여요</div>';
@@ -919,27 +927,31 @@ function parseLy(t){const sec={};let k='';(t||'').split('\n').forEach(l=>{const 
   return{v1:(sec['1절']||[]).slice(0,6),c:(sec['후렴']||[]).slice(0,6),v2:(sec['2절']||[]).slice(0,6)}}
 
 let A=null;
-function openAiSong(){closePlayerIfFull();S.songs=S.songs||[];
-  const open=S.songs.find(o=>o.left>0&&!o.sent);
-  A=open?open:{id:'',si:'ch',to:'',fr:'',m:'',mood:'ballad',vo:'f',th:0,ly:'',left:0,v:[],pick:-1,step:1};
-  drawAi()}
+function openAiSong(i){closePlayerIfFull();S.songs=S.songs||[];
+  A=(i!=null&&S.songs[i])?S.songs[i]:{did:'d'+Date.now(),id:'',si:'ch',to:'',fr:'',m:'',mood:'ballad',vo:'f',th:0,ly:'',left:0,v:[],pick:-1,step:1};
+  A.busy=false;if(!A.did)A.did='d'+Date.now();drawAi()}
 function syncAi(){if($('aTo')){A.to=$('aTo').value.trim();A.fr=$('aFr').value.trim();A.m=$('aM').value}if($('aLy'))A.ly=$('aLy').value}
-function keepAi(){syncAi();const y=$('sheet').scrollTop;drawAi();$('sheet').scrollTop=y}
-function aiSave(){if(!A.id)return;const i=S.songs.findIndex(o=>o.id===A.id);if(i<0)S.songs.unshift(A);else S.songs[i]=A;save()}
+function keepAi(){syncAi();aiSave();const y=$('sheet').scrollTop;drawAi();$('sheet').scrollTop=y}
+/* 만들던 노래 저장 (결제 전 가사도 그대로 남김) */
+function aiSave(){if(!A||!(bare(A.to)||A.ly||A.m))return;S.songs=S.songs||[];A.at=new Date().toLocaleDateString('ko-KR');const i=S.songs.findIndex(o=>o.did===A.did);if(i<0)S.songs.unshift(A);else S.songs[i]=A;save()}
+let aiT=0;function aiAuto(){clearTimeout(aiT);aiT=setTimeout(()=>{syncAi();aiSave()},500)}
+function aiSaveNow(){syncAi();aiSave();renderGift();toast('저장했어요. 선물함 「만들던 노래」에서 이어서 할 수 있어요')}
+function aiDel(i){S.songs.splice(i,1);save();renderGift();toast('지웠어요')}
 function drawAi(){let h='';
   const steps=`<div class="asteps">${['내용','가사','노래'].map((s,i)=>`<span class="${A.step===i+1?'on':A.step>i+1?'done':''}">${i+1}</span>`).join('')}</div>`;
   if(A.step===1){h=`<h3><b>AI 노래</b> 선물</h3><p class="sub">전하고 싶은 마음으로 세상에 하나뿐인 노래를 만들어요</p>${steps}
    <div class="fld"><label>어떤 날인가요</label></div><div class="chips">${SITU.map(([k,n])=>`<button class="${A.si===k?'on':''}" onclick="syncAi();A.si='${k}';keepAi()">${n}</button>`).join('')}</div>
-   <div class="two"><div class="fld"><label>받는 분</label><input id="aTo" maxlength="12" placeholder="예: 큰아들" value="${esc(A.to)}"></div>
-   <div class="fld"><label>보내는 사람</label><input id="aFr" maxlength="12" placeholder="예: 엄마" value="${esc(A.fr)}"></div></div>
-   <div class="fld"><label>꼭 넣고 싶은 말 (가사와 카드에 들어가요)</label><textarea id="aM" maxlength="200" placeholder="예: 오늘 하루도 수고했어, 엄마는 늘 네 편이야">${esc(A.m)}</textarea></div>
+   <div class="two"><div class="fld"><label>받는 분</label><input id="aTo" oninput="aiAuto()" maxlength="12" placeholder="예: 큰아들" value="${esc(A.to)}"></div>
+   <div class="fld"><label>보내는 사람</label><input id="aFr" oninput="aiAuto()" maxlength="12" placeholder="예: 엄마" value="${esc(A.fr)}"></div></div>
+   <div class="fld"><label>꼭 넣고 싶은 말 (가사와 카드에 들어가요)</label><textarea id="aM" oninput="aiAuto()" maxlength="200" placeholder="예: 오늘 하루도 수고했어, 엄마는 늘 네 편이야">${esc(A.m)}</textarea></div>
    <div class="fld"><label>분위기</label></div><div class="chips">${MOODS2.map(([k,n])=>`<button class="${A.mood===k?'on':''}" onclick="syncAi();A.mood='${k}';keepAi()">${n}</button>`).join('')}</div>
    <div class="fld"><label>부르는 목소리</label></div><div class="chips">${[['f','여자 목소리'],['m','남자 목소리']].map(([k,n])=>`<button class="${A.vo===k?'on':''}" onclick="syncAi();A.vo='${k}';keepAi()">${n}</button>`).join('')}</div>
    <div class="fld"><label>카드 색</label></div><div class="themes">${THEMES.map((t,i)=>`<button class="${i===A.th?'on':''}" style="background:${t.bg};color:${t.ac}" onclick="syncAi();A.th=${i};keepAi()">${t.n}</button>`).join('')}</div>
    <button class="btn" onclick="aiToLyrics()">가사 만들기 <small style="font-weight:500;opacity:.6;margin-left:4px">무료</small></button>`}
-  else if(A.step===2){h=`<h3><b>가사</b> 확인</h3><p class="sub">마음에 들게 고쳐도 돼요. 이름과 호칭이 맞는지 꼭 봐 주세요</p>${steps}
-   <div class="fld"><textarea id="aLy" class="ly">${esc(A.ly)}</textarea></div>
-   <div class="btns" style="margin:0 0 18px"><button class="btn sub2" onclick="syncAi();A.step=1;drawAi()">내용 고치기</button><button class="btn sub2" onclick="A.ly=makeLyrics(A);keepAi();toast('가사를 다시 썼어요')">가사 다시 쓰기</button></div>
+  else if(A.step===2){h=`<h3><b>가사</b> 확인</h3><p class="sub">마음에 들게 고쳐도 돼요. 고친 가사는 저절로 저장돼요</p>${steps}
+   <div class="fld"><textarea id="aLy" class="ly" oninput="aiAuto()">${esc(A.ly)}</textarea></div>
+   <div class="btns b3" style="margin:0 0 18px"><button class="btn sub2" onclick="syncAi();aiSave();A.step=1;drawAi()">내용 고치기</button><button class="btn sub2" onclick="syncAi();A.prevLy=A.ly;A.ly=makeLyrics(A);aiSave();drawAi();toast('가사를 새로 썼어요')">다시 쓰기</button><button class="btn sub2" onclick="aiSaveNow()">저장</button></div>
+   ${A.prevLy&&A.prevLy!==A.ly?`<button class="undo" onclick="A.ly=A.prevLy;A.prevLy='';aiSave();drawAi()">← 고쳐 둔 가사로 되돌리기</button>`:''}
    <div class="price"><div><b>${SONG_PRICE.toLocaleString()}원</b><span>노래 한 곡 · 약 2분</span></div>
     <ul><li>마음에 안 들면 <b>다시 만들기 2번</b></li><li>만든 노래 중 하나 골라 선물</li><li>광고 없이 바로 재생</li></ul></div>
    <button class="btn" onclick="aiPay()">${SONG_PRICE.toLocaleString()}원 결제하고 노래 만들기</button>
@@ -949,7 +961,7 @@ function drawAi(){let h='';
    <div class="avers">${A.v.map((u,i)=>`<div class="av ${A.pick===i?'on':''}" onclick="aiPick(${i})"><button class="pp" onclick="event.stopPropagation();aiPlay(${i})" id="aPP${i}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg></button><div><b>버전 ${i+1}</b><span>${A.pick===i?'이 노래로 선물해요':'눌러서 고르기'}</span></div><i class="ck"></i></div>`).join('')}</div>
    ${busy?'':`<div class="btns"><button class="btn sub2" ${A.left>0?'':'disabled'} onclick="aiMake()">다시 만들기 <small style="opacity:.6;margin-left:3px">${A.left}번 남음</small></button><button class="btn" ${A.pick>=0?'':'disabled'} onclick="aiGift()">이 노래로 선물하기</button></div>`}`}
   if($('sheet').classList.contains('on'))$('sheetBody').innerHTML=h;else sheet(h)}
-function aiToLyrics(){syncAi();if(!bare(A.to))return toast('받는 분을 적어 주세요');if(!A.ly||!A._lyFor||A._lyFor!==[A.si,A.to,A.fr,A.m].join('|')){A.ly=makeLyrics(A);A._lyFor=[A.si,A.to,A.fr,A.m].join('|')}A.step=2;drawAi();$('sheet').scrollTop=0}
+function aiToLyrics(){syncAi();aiSave();if(!bare(A.to))return toast('받는 분을 적어 주세요');if(!A.ly||!A._lyFor||A._lyFor!==[A.si,A.to,A.fr,A.m].join('|')){A.ly=makeLyrics(A);A._lyFor=[A.si,A.to,A.fr,A.m].join('|')}A.step=2;aiSave();drawAi();$('sheet').scrollTop=0}
 async function songCall(body){if(!SONG_API)throw new Error('noapi');const r=await fetch(SONG_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'fail');return j}
 function aiPay(){syncAi();const p=parseLy(A.ly);if(!p.v1.length||!p.c.length)return toast('[1절]과 [후렴] 가사가 있어야 해요');
   sheet(`<h3><b>결제</b></h3><p class="sub">${SONG_PRICE.toLocaleString()}원 · AI 노래 한 곡 (다시 만들기 2번 포함)</p>
