@@ -958,7 +958,7 @@ function aiPay(){syncAi();const p=parseLy(A.ly);if(!p.v1.length||!p.c.length)ret
    <div class="btns"><button class="btn sub2" onclick="drawAi()">돌아가기</button><button class="btn" onclick="aiOrder()">노래 만들기</button></div>`)}
 async function aiOrder(){const code=($('aCode')||{}).value||'';if(!code.trim())return toast('시험 코드를 넣어 주세요');
   try{const j=await songCall({act:'order',code:code.trim()});A.id=j.order;A.left=j.left;A.step=3;A.v=[];A.pick=-1;aiSave();drawAi();aiMake()}
-  catch(e){toast(e.message==='noapi'?'작곡 서버를 연결하는 중이에요. 조금만 기다려 주세요':e.message==='code'?'시험 코드가 맞지 않아요':'주문을 만들지 못했어요. 다시 해 주세요')}}
+  catch(e){toast(e.message==='code'?'시험 코드가 맞지 않아요':'작곡 서버를 연결하는 중이에요. 조금만 기다려 주세요')}}
 async function aiMake(){if(A.busy||A.left<=0)return;A.busy=true;drawAi();const p=parseLy(A.ly),md=(MOODS2.find(x=>x[0]===A.mood)||MOODS2[0])[2];
   try{const j=await songCall({act:'make',order:A.id,ly:p,styles:md,vo:A.vo});A.v.push(j.url);A.left=j.left;if(A.pick<0)A.pick=A.v.length-1;toast('노래가 나왔어요')}
   catch(e){toast(e.message==='none'?'만들 수 있는 횟수를 다 썼어요':'노래를 만들지 못했어요. 횟수는 줄지 않았어요')}
