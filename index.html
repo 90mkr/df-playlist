@@ -20,6 +20,7 @@
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--tx);overscroll-behavior-y:contain}
 body{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;font-size:14px;line-height:1.4;word-break:keep-all;letter-spacing:-.01em;padding-bottom:calc(150px + var(--safe-b))}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -291,8 +292,8 @@ img{display:block}
 #gv{position:fixed;inset:0;z-index:100;display:none;overflow-y:auto;background:#0E0F14}
 #gv.on{display:block}
 .gstage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px}
-.gstage .to{font-size:13px;color:var(--tx2);margin-bottom:6px;text-align:center}
-.gstage .hd{font-size:24px;font-weight:300;letter-spacing:-.035em;text-align:center;margin-bottom:34px;line-height:1.3}.gstage .hd b{font-weight:800}
+.gstage .to{display:block;width:100%;max-width:340px;font-size:13px;line-height:1.45;color:#C9CAD3;margin:0 0 10px;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.gstage .hd{display:block;width:100%;max-width:340px;color:#fff;font-size:24px;font-weight:300;letter-spacing:-.035em;text-align:center;margin:0 0 46px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}.gstage .hd b{font-weight:800}.gstage .hd span{display:block}
 .envw{position:relative;width:280px;height:190px;cursor:pointer;perspective:900px}
 .envw .back{position:absolute;inset:0;border-radius:10px;filter:brightness(.86)}
 .envw .letter{position:absolute;left:16px;right:16px;top:14px;height:150px;border-radius:8px;background:#fff;opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1) .35s,opacity .2s .3s;z-index:2;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px}
@@ -838,8 +839,8 @@ function showGift(g,preview,fromBox){
     gv.innerHTML=close+`<div class="gstage"><div class="wait"><div class="to">${esc(g.fr||'누군가')}님이 보낸 음악 선물</div><div class="dd">D-${dd}</div><p>${g.d.replace(/-/g,'. ')}에 열어 볼 수 있어요</p></div>${envHTML(T,false)}<div class="tap">봉투는 그날까지 잠겨 있어요</div></div>`;
     gv.classList.add('on');return}
   gv.innerHTML=close+`<div class="gstage" id="gs">
-    <div class="to">${preview?'미리 보기 · ':''}${esc(g.to?g.to+'님께':'당신에게')}</div>
-    <div class="hd"><b>${esc(g.fr||'누군가')}</b>님이<br>음악을 보냈어요</div>
+    <div class="to">${preview?'미리 보기 · ':''}${esc(toName(g.to))}</div>
+    <div class="hd"><span><b>${esc(fromName(g.fr))}</b></span><span>음악을 보냈어요</span></div>
     ${envHTML(T,true)}
     <div class="tap" id="tapTx">봉투를 눌러 열어 보세요</div>
     <div class="card" id="gcard" style="display:none;background:${T.bg};color:${T.tx}">
@@ -854,6 +855,8 @@ function showGift(g,preview,fromBox){
     </div></div>`;
   gv.classList.add('on');document.body.style.overflow='hidden';gv._g=g;gv._pv=preview;
   $('env').onclick=()=>openEnv(g,T)}
+function toName(n){n=(n||'').trim();if(!n)return'당신에게';return /(에게|께|님|에게로)$/.test(n)?n:n+'님께'}
+function fromName(n){n=(n||'').trim();if(!n)return'누군가가';return /(이|가|님이|께서)$/.test(n)?n:n+'님이'}
 function envHTML(T,live){return`<div class="envw" id="env">
   <div class="back" style="background:${T.flap}"></div>
   <div class="letter"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${T.ac}" stroke-width="1.4"><circle cx="8" cy="17" r="3"/><path d="M11 17V5l8 2v10"/><circle cx="16" cy="17" r="3"/></svg></div>
