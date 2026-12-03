@@ -258,6 +258,11 @@ img{display:block}
 .hd{width:30px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--tx3);flex:none;touch-action:none;cursor:grab}
 .hd svg{width:18px;height:18px}
 .dragging{background:#2a2c38!important;box-shadow:0 8px 24px rgba(0,0,0,.35);position:relative;z-index:2}
+.grps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grp{text-align:left;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-height:74px}
+.grp.full{grid-column:1/3;background:linear-gradient(140deg,#1E2350 0%,#4E3A8E 100%);border-color:transparent}
+.grp b{display:block;font-size:15px;font-weight:700;margin-bottom:3px}.grp span{font-size:11.5px;color:var(--tx3)}.grp.full span{color:rgba(255,255,255,.7)}
+.grp:disabled{opacity:.4}
 /* 빈 상태·토스트 */
 .empty{text-align:center;padding:40px 10px;color:var(--tx3);font-size:13px}
 .empty svg{width:64px;height:64px;margin:0 auto 12px;opacity:.7}
@@ -446,8 +451,12 @@ const MOODS=[
   t:[['xzwAn-G313g','운동에만 몰입하고 싶을 때 (140BPM+)','런플뮤직'],['wq1kh2JoeDc','지루할 틈 없는 60분 운동 음악','런플뮤직'],['1IJ7D3RESEU','러닝 160BPM 빠른 비트','Jay\'s Music']]},
  {k:'drive',n:'운전할 때',d:'창문 열고 달리는 길',g:'linear-gradient(140deg,#0B8F8A 0%,#2E7BD6 100%)',
   t:[['DRdAgeHuL_g','운전할 때 무조건 듣는 드라이브 노래','SISO Wave'],['9hA9Og5Wt5o','운전할 때 듣기 좋은 감성 노래','모멘트플리'],['6KOHEbTfmiU','차 안에서 듣기 좋은 노래 모음','Groovy그루비'],['40c38nMIn88','운전할 때 잠 깨는 노래 모음','피버TV']]},
- {k:'sleep',n:'잠들 때',d:'잔잔한 피아노',g:'linear-gradient(140deg,#1E2350 0%,#4E3A8E 100%)',
-  t:[['hS08oMRqoM0','피아노·새소리 수면음악 1시간','morningpop'],['6I7Y48pLECc','조용한 수면음악 1시간 30분','핫도그뮤직'],['zYUSEraY7zM','빗소리 피아노 수면 음악 3시간','Tido Kang'],['T9LHoCf9584','자기 전 듣기 좋은 피아노 3시간','피아노 연주']]},
+ {k:'sleep',n:'잠들 때',d:'피아노·빗소리·백색소음',g:'linear-gradient(140deg,#1E2350 0%,#4E3A8E 100%)',
+  gr:[['piano','잔잔한 피아노','멜로디가 있는 수면음악'],['rain','빗소리','지붕·창가에 내리는 비'],['noise','백색·브라운 소음','바깥 소리를 덮어 줘요'],['wave','파도·자연 소리','바닷가 물결']],
+  t:[['hS08oMRqoM0','피아노·새소리 수면음악 1시간','morningpop','piano'],['T9LHoCf9584','자기 전 듣는 잔잔한 피아노 3시간','Piano Latte','piano'],['6I7Y48pLECc','조용한 수면음악 1시간 30분','핫도그뮤직','piano'],['zYUSEraY7zM','빗소리 피아노 수면음악 3시간','Tido Kang','piano'],
+     ['HmSE1V5kTIE','포근한 빗소리 10시간 (5분 뒤 어두운 화면)','Winter Whale','rain'],['n1b_qGp3u-k','빗소리 8시간','GoldenRookies','rain'],
+     ['T5iUClG0bmg','깊은 수면 백색소음 10시간 (중간 광고 없음)','GGumsori','noise'],['1SJCZSlueJM','브라운 노이즈 10시간 (검은 화면)','Relaxing White Noise','noise'],['dnnSK-Mw3-E','물 끓는 소리 백색소음 10시간','white noise market','noise'],
+     ['pugfWvOhvsY','바닷가 파도 소리','Hello Korea','wave'],['JekUNGo-RVk','파도 백색소음 10시간','Relaxing White Noise','wave']]},
  {k:'cafe',n:'카페에서',d:'커피 한 잔과 재즈',g:'linear-gradient(140deg,#7A4A30 0%,#C98A52 100%)',
   t:[['gT3EkJDgYJI','손님들이 좋아하는 카페 재즈','MONKEY BGM'],['Bl3At3Hlef8','카페 재즈 100분 연속재생','엘스의 하루음악']]},
  {k:'rain',n:'비 오는 날',d:'창가에 앉아서',g:'linear-gradient(140deg,#2C3E7A 0%,#5B8FC9 100%)',
@@ -579,18 +588,29 @@ if('mediaSession'in navigator){try{navigator.mediaSession.setActionHandler('next
 function moodCfg(k){S.moods=S.moods||{};return S.moods[k]||(S.moods[k]={off:[],mine:[]})}
 const ckKey=x=>x.id||('n:'+x.t);
 function moodAll(k){const m=MOODS.find(x=>x.k===k),c=moodCfg(k);
-  return{mine:c.mine,def:m.t.map(x=>({id:x[0],t:x[1],a:x[2]}))}}
-function moodQueue(k){const c=moodCfg(k),a=moodAll(k);return[...a.mine,...a.def].filter(x=>x.id&&!c.off.includes(ckKey(x)))}
-function playMood(k,i){const m=MOODS.find(x=>x.k===k),q=moodQueue(k);
+  return{mine:c.mine,def:m.t.map(x=>({id:x[0],t:x[1],a:x[2],g:x[3]||''}))}}
+function moodQueue(k,g){const c=moodCfg(k),a=moodAll(k);return[...(g?[]:a.mine),...a.def].filter(x=>x.id&&!c.off.includes(ckKey(x))&&(!g||x.g===g))}
+function playMood(k,i,g,direct){const m=MOODS.find(x=>x.k===k);
+  if(m.gr&&!direct&&g===undefined)return pickGroup(k);
+  const q=moodQueue(k,g);
   if(!q.length){toast('재생할 곡을 체크해 주세요');return editMood(k)}
-  closeSheet();setQueue(q,i||0,m.n);openPlayer()}
+  closeSheet();setQueue(q,i||0,g?m.n+' · '+m.gr.find(x=>x[0]===g)[1]:m.n);openPlayer()}
+let grTimer=60;
+function pickGroup(k){const m=MOODS.find(x=>x.k===k),c=moodCfg(k);
+  const card=(g,n,d,full)=>{const cnt=moodQueue(k,g).length;return`<button class="grp${full?' full':''}" onclick="playGroup('${k}','${g}')" ${cnt?'':'disabled'}><b>${n}</b><span>${d} · ${cnt}개</span></button>`};
+  sheet(`<h3><b>${m.n}</b></h3><p class="sub">듣고 싶은 소리를 골라 주세요</p>
+  <div class="grps">${card('','전체 이어 듣기',(c.mine.length?'내가 넣은 곡 포함':'모든 소리를 차례로'),1)}${m.gr.map(x=>card(x[0],x[1],x[2])).join('')}</div>
+  <div class="fld" style="margin-top:16px"><label>자동 끄기 — 잠든 뒤 저절로 멈춰요</label></div>
+  <div class="chips" id="grT">${[0,30,60,90,120].map(v=>`<button class="${v===grTimer?'on':''}" onclick="grTimer=${v};document.querySelectorAll('#grT button').forEach(b=>b.classList.toggle('on',b===this))">${v?v+'분':'끄지 않음'}</button>`).join('')}</div>
+  <button class="btn sub2" onclick="editMood('${k}')" style="height:44px;font-size:13px">목록 고치기 (곡 넣기·빼기)</button>`)}
+function playGroup(k,g){closeSheet();setTimeout(()=>{playMood(k,0,g,1);if(grTimer){sleepAt=Date.now()+grTimer*60000;$('tmBtn').classList.add('on');toast(grTimer+'분 뒤에 저절로 멈춰요')}else{sleepAt=0;$('tmBtn').classList.remove('on');$('tmTx').textContent='자동 끄기'}},280)}
 let lkOpen=-1;
 function editMood(k,keep){const m=MOODS.find(x=>x.k===k),c=moodCfg(k),a=moodAll(k),n=moodQueue(k).length;
   const CK='<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const row=(x,j,mine)=>{const key=ckKey(x),on=!c.off.includes(key)&&!!x.id;
     return`<div class="ck ${on?'on':''}">
       ${x.id?`<div class="box" onclick="toggleCk('${k}','${encodeURIComponent(key)}')">${CK}</div>`:`<div class="box" style="opacity:.35"></div>`}
-      <div class="tt" onclick="${x.id?`toggleCk('${k}','${encodeURIComponent(key)}')`:`lkOpen=${j};editMood('${k}',1)`}"><b>${esc(x.t)}</b><span>${esc(x.a||(mine?'내가 적은 곡':''))}</span></div>
+      <div class="tt" onclick="${x.id?`toggleCk('${k}','${encodeURIComponent(key)}')`:`lkOpen=${j};editMood('${k}',1)`}"><b>${esc(x.t)}</b><span>${esc(x.a||(mine?'내가 적은 곡':''))}${x.g&&m.gr?' · '+(m.gr.find(y=>y[0]===x.g)||['',''])[1]:''}</span></div>
       ${!x.id?`<button class="need" onclick="lkOpen=${j};editMood('${k}',1)">링크 연결</button>`:''}
       ${mine?`<button class="x" onclick="delMood('${k}',${j})" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`:''}
     </div>${mine&&lkOpen===j&&!x.id?`<div class="lk"><div class="row2"><input id="lkUrl" placeholder="유튜브 링크 붙여 넣기" inputmode="url"><button onclick="linkMood('${k}',${j})">연결</button></div><div class="row2" style="margin-top:6px"><button class="sr" onclick="openSearch('link:${k}:${j}',decodeURIComponent('${encodeURIComponent(x.t).replace(/'/g,'%27')}'))">「${esc(x.t)}」 검색해서 연결</button></div></div>`:''}`};
@@ -604,7 +624,7 @@ function editMood(k,keep){const m=MOODS.find(x=>x.k===k),c=moodCfg(k),a=moodAll(
     <div class="ckh"><span>기본 추천 곡 ${a.def.length}</span><span><button onclick="allCk('${k}',1)">모두 체크</button><button onclick="allCk('${k}',0)">모두 해제</button></span></div>
     ${a.def.map((x,j)=>row(x,j,0)).join('')}
   </div>
-  <button class="btn" onclick="playMood('${k}',0)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>체크한 ${n}곡 재생</button>`,keep);
+  <button class="btn" onclick="playMood('${k}',0,'',1)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>체크한 ${n}곡 재생</button>`,keep);
   if(keep&&lkOpen>=0&&$('lkUrl'))setTimeout(()=>$('lkUrl').focus(),50)}
 function editMoodKeep(k){const y=$('sheet').scrollTop;editMood(k,1);$('sheet').scrollTop=y}
 function toggleCk(k,key){key=decodeURIComponent(key);const c=moodCfg(k);c.off=c.off.includes(key)?c.off.filter(x=>x!==key):c.off.concat(key);save();editMoodKeep(k);renderHome()}
