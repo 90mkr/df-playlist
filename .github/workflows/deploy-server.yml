@@ -1,0 +1,30 @@
+name: 작곡 서버 배포
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['server/**']
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install -g firebase-tools
+      - run: cd functions && npm install --omit=dev
+      - name: 서비스 계정 키
+        run: echo '${{ secrets.FIREBASE_SA }}' > $RUNNER_TEMP/sa.json
+      - name: 비밀값 등록 (일레븐랩스 키·시험 코드)
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          ELEVEN: ${{ secrets.ELEVEN_KEY }}
+          TCODE: ${{ secrets.TEST_CODE }}
+        run: |
+          printf '%s' "$ELEVEN" | firebase functions:secrets:set ELEVEN_KEY --data-file=- --project df-playlist --force
+          printf '%s' "$TCODE" | firebase functions:secrets:set TEST_CODE --data-file=- --project df-playlist --force
+      - name: 배포
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: firebase deploy --only functions,firestore:rules,storage --project df-playlist --force --non-interactive

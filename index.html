@@ -886,7 +886,7 @@ function giftList(i){const l=S.lists[i];closeSheet();setTimeout(()=>openGiftMake
 async function shareSong(){const c=curVideo();if(!c)return;const url='https://youtu.be/'+c.id;if(navigator.share){try{await navigator.share({title:c.t,url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(e){}}}
 
 /* ───── AI 노래 선물 (일레븐랩스 작곡) ───── */
-const SONG_API='';           // 작곡 서버 주소 (파이어베이스 배포 후 채움)
+const SONG_API='https://asia-northeast3-df-playlist.cloudfunctions.net/song';
 const SONG_PRICE=4900, SONG_TRIES=3; // 첫 곡 1번 + 다시 만들기 2번
 const SITU=[['bd','생일'],['ch','응원'],['lv','사랑'],['th','감사'],['cf','위로'],['cg','축하']];
 const MOODS2=[['ballad','잔잔한 발라드',['korean ballad','emotional','piano','soft strings','warm']],['acoustic','어쿠스틱',['korean acoustic pop','acoustic guitar','warm','gentle']],['bright','밝고 신나게',['upbeat korean pop','cheerful','bright','handclaps']],['piano','피아노 한 대',['solo piano ballad','intimate','soft','minimal']]];
