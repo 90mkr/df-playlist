@@ -491,12 +491,13 @@ function renderHome(){
   if(!L.length){h=`<div class="myempty"><svg class="art2" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="30" height="36" rx="3" fill="rgba(255,255,255,.1)"/><path d="M14 23h18M14 30h18M14 37h11"/><circle cx="44" cy="44" r="6" fill="rgba(255,255,255,.18)"/><path d="M50 44V24l6 2"/></svg>
     <h2>나만의 첫 재생목록을<br><b>만들어 보세요</b></h2><p>곡을 검색해서 담으면 여기 맨 위에 늘 보여요</p>
     <button class="go" onclick="newList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>새 재생목록</button></div>`}
-  else{const f=L[0],c0=f.tracks[0];
-    h=`<div class="myhero" onclick="${f.tracks.length?'playList(0,0)':'openList(0)'}"><div class="ph1" style="${c0?`background-image:url(https://i.ytimg.com/vi/${c0.id}/hqdefault.jpg)`:''}"></div><div class="sh1"></div>
-      <button class="ed2" onclick="event.stopPropagation();openList(0)" aria-label="목록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h10M4 12h10M4 17h6"/><path d="m15.5 17.5 1.8 1.8 3.7-4.3"/></svg></button>
-      <div class="in"><div class="tx"><em>MY LIST</em><h2>${esc(f.name)}</h2><p>${f.tracks.length}곡${c0?' · '+esc(c0.t):''}</p></div>${f.tracks.length?`<span class="pb">${IC_PL}</span>`:''}</div></div>`;
-    const rest=L.slice(1,4);
-    h+=`<div class="mygrid">`+rest.map((l,k)=>{const i=k+1,c=l.tracks.slice(0,4);
+  else{const ord=L.map((_,i)=>i),pi=L.findIndex(l=>l.id===S.pin);if(pi>0){ord.splice(pi,1);ord.unshift(pi)}
+    const fi=ord[0],f=L[fi],c0=f.tracks[0],pinned=pi>=0&&fi===pi;
+    h=`<div class="myhero" onclick="${f.tracks.length?`playList(${fi},0)`:`openList(${fi})`}"><div class="ph1" style="${c0?`background-image:url(https://i.ytimg.com/vi/${c0.id}/hqdefault.jpg)`:''}"></div><div class="sh1"></div>
+      <button class="ed2" onclick="event.stopPropagation();openList(${fi})" aria-label="목록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h10M4 12h10M4 17h6"/><path d="m15.5 17.5 1.8 1.8 3.7-4.3"/></svg></button>
+      <div class="in"><div class="tx"><em style="${pinned?'letter-spacing:0':''}">${pinned?'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:4px"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg>맨 위 고정':'MY LIST'}</em><h2>${esc(f.name)}</h2><p>${f.tracks.length}곡${c0?' · '+esc(c0.t):''}</p></div>${f.tracks.length?`<span class="pb">${IC_PL}</span>`:''}</div></div>`;
+    const rest=ord.slice(1,4);
+    h+=`<div class="mygrid">`+rest.map(i=>{const l=L[i],c=l.tracks.slice(0,4);
       const cv=c.length>=4?c.map(t=>`<i style="background-image:url(${th(t.id)})"></i>`).join(''):c.length?`<i style="background-image:url(https://i.ytimg.com/vi/${c[0].id}/hqdefault.jpg)"></i>`:''||`<svg viewBox="0 0 24 24" fill="none" stroke="#6E7180" stroke-width="1.3" style="grid-column:1/3;grid-row:1/3;width:28px;height:28px;margin:auto"><circle cx="9" cy="17" r="3"/><path d="M12 17V5l7 2"/></svg>`;
       return`<div class="mycard" onclick="openList(${i})"><div class="cv ${c.length&&c.length<4?'one':''}">${cv}${l.tracks.length?`<button class="pl2" onclick="event.stopPropagation();playList(${i},0)" aria-label="재생">${IC_PL}</button>`:''}</div><b>${esc(l.name)}</b><span>${l.tracks.length}곡</span></div>`}).join('')
       +`<div class="mycard new" onclick="newList()"><div class="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 5v14M5 12h14"/></svg>새 목록</div></div>`
@@ -513,7 +514,7 @@ function listsHTML(arr){
     const cv=c.length>=4?c.map(t=>`<i style="background-image:url(${th(t.id)})"></i>`).join(''):'';
     const one=c.length&&c.length<4?`style="background-image:url(${th(c[0].id)});display:block"`:'';
     return`<div class="li" onclick="openList(${i})"><div class="cv" ${one}>${cv||(c.length?'':`<svg viewBox="0 0 24 24" fill="none" stroke="#6E7180" stroke-width="1.3" style="width:22px;height:22px;margin:15px"><circle cx="9" cy="17" r="3"/><path d="M12 17V5l7 2"/></svg>`)}</div>
-    <div class="tt"><b>${esc(l.name)}</b><span>${l.tracks.length}곡</span></div>
+    <div class="tt"><b>${S.pin===l.id?'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:4px"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg>':''}${esc(l.name)}</b><span>${l.tracks.length}곡${S.pin===l.id?' · 홈 맨 위 고정':''}</span></div>
     ${l.tracks.length?`<button class="pl" onclick="event.stopPropagation();playList(${i},0)" aria-label="재생"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg></button>`:''}</div>`}).join('');
 }
 function renderLists(){
@@ -679,6 +680,7 @@ function openList(i,keep){const l=S.lists[i];if(!l)return;sheet(`<h3><b>${esc(l.
   <p class="hint">칸에 제목을 적고 「곡 검색」을 누르거나, 유튜브 링크를 붙여 넣고 「목록에 추가」를 누르세요</p>
   ${l.tracks.length?`<button class="btn" style="margin-bottom:14px" onclick="closeSheet();setTimeout(()=>playList(${i},0),250)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>전체 재생</button>`:''}
   <div class="pick">${l.tracks.map((t,j)=>`<div class="pk"><div class="th" style="background-image:url(${th(t.id)})" onclick="closeSheet();setTimeout(()=>playList(${i},${j}),250)"></div><b onclick="closeSheet();setTimeout(()=>playList(${i},${j}),250)">${esc(t.t)}</b><button class="x" onclick="delTrack(${i},${j})" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>
+  <button class="mitem" onclick="togglePin(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg>${S.pin===l.id?'맨 위 고정 풀기':'맨 위에 두기'}</button>
   <button class="mitem" onclick="renameList(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>이름 바꾸기</button>
   <button class="mitem" onclick="giftList(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 6.2h19V9h-19zM12 6.2v14.3"/></svg>이 목록 선물하기 (앞 5곡)</button>
   <button class="mitem red" onclick="delList(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/></svg>목록 지우기</button>`,keep)}
@@ -689,6 +691,7 @@ async function addUrl(i){const v=$('addUrl').value.trim(),id=parseId(v);if(!id){
 function openListRe(i){const y=$('sheet').scrollTop;openList(i,1);$('sheet').scrollTop=y}
 function addTrack(i,c){const l=S.lists[i];if(l.tracks.some(t=>t.id===c.id))return;l.tracks.push({id:c.id,t:c.t,a:c.a||'',auto:c.auto?1:0});save();renderHome()}
 function delTrack(i,j){S.lists[i].tracks.splice(j,1);save();renderHome();renderLists();openListRe(i)}
+function togglePin(i){const l=S.lists[i];S.pin=S.pin===l.id?'':l.id;save();renderHome();renderLists();openListRe(i);toast(S.pin?`「${l.name}」 목록을 홈 맨 위에 고정했어요`:'맨 위 고정을 풀었어요')}
 function renameList(i){const n=prompt('새 이름',S.lists[i].name);if(n&&n.trim()){S.lists[i].name=n.trim().slice(0,30);save();renderHome();renderLists();openListRe(i)}}
 function delList(i){if(!confirm(`「${S.lists[i].name}」 목록을 지울까요?`))return;S.lists.splice(i,1);save();closeSheet();renderHome();renderLists();toast('목록을 지웠어요')}
 function openAddTo(){const c=Q[qi];if(!c)return;sheet(`<h3><b>목록에</b> 담기</h3><p class="sub">${esc(c.t)}</p>
@@ -800,7 +803,7 @@ function keepGot(){const gv=$('gv'),g=gv._g;if(!gv._pv&&!S.got.some(x=>JSON.stri
 function replyGift(){const g=$('gv')._g;closeGift();setTimeout(()=>openGiftMaker({to:g.fr||'',fr:g.to||'',th:g.th,s:[]}),200)}
 
 /* ───── 백업·복구 (서버 없이 휴대폰 파일로) ───── */
-function bkData(){return{app:'play_list',v:1,at:new Date().toISOString(),lists:S.lists,moods:S.moods||{},sent:S.sent,got:S.got}}
+function bkData(){return{app:'play_list',v:1,at:new Date().toISOString(),pin:S.pin||'',lists:S.lists,moods:S.moods||{},sent:S.sent,got:S.got}}
 function bkCount(){const m=Object.values(S.moods||{}).reduce((a,x)=>a+x.mine.length,0);return{lists:S.lists.length,songs:S.lists.reduce((a,l)=>a+l.tracks.length,0)+m,gifts:S.sent.length+S.got.length}}
 function bkAgo(){if(!S.bkAt)return'아직 백업한 적 없어요';const d=Math.floor((Date.now()-S.bkAt)/864e5);return d<1?'오늘 백업했어요':d+'일 전에 백업했어요'}
 function renderBkLine(){const el=$('bkLine');if(!el)return;el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5"/><path d="M12 4v10.5M8 10.5l4 4 4-4"/></svg>${bkAgo()}<b>백업·복구</b>`}
@@ -822,7 +825,7 @@ function askRestore(d,from){const n=(d.lists||[]).length,m=Object.values(d.moods
   <button class="bkcard" onclick="applyRestore(0)"><div><b>통째로 바꾸기</b><span>지금 목록을 지우고 이 내용으로 바꿔요. 지금 목록이 필요하면 먼저 백업하세요.</span></div></button>
   <button class="btn sub2" onclick="closeSheet()">취소</button>`)}
 function applyRestore(merge){const d=window._rs;if(!d)return;
-  if(!merge){S.lists=d.lists||[];S.moods=d.moods||{};S.sent=d.sent||[];S.got=d.got||[]}
+  if(d.pin&&(!merge||!S.pin))S.pin=d.pin;if(!merge){S.lists=d.lists||[];S.moods=d.moods||{};S.sent=d.sent||[];S.got=d.got||[]}
   else{(d.lists||[]).forEach(l=>{const h=S.lists.find(x=>x.id===l.id||x.name===l.name);if(!h)S.lists.push(l);else l.tracks.forEach(t=>{if(!h.tracks.some(x=>x.id===t.id))h.tracks.push(t)})});
     Object.entries(d.moods||{}).forEach(([k,v])=>{const c=moodCfg(k);(v.mine||[]).forEach(t=>{if(!c.mine.some(x=>ckKey(x)===ckKey(t)))c.mine.push(t)});(v.off||[]).forEach(o=>{if(!c.off.includes(o))c.off.push(o)})});
     const key=g=>JSON.stringify(g.s)+g.m;(d.sent||[]).forEach(g=>{if(!S.sent.some(x=>key(x)===key(g)))S.sent.push(g)});(d.got||[]).forEach(g=>{if(!S.got.some(x=>key(x)===key(g)))S.got.push(g)})}
