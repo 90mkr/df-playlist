@@ -1,0 +1,1 @@
+{"name":"play_list","short_name":"play_list","description":"상황별 재생목록과 음악 선물","start_url":"./","scope":"./","display":"standalone","background_color":"#0E0F14","theme_color":"#0E0F14","lang":"ko","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}

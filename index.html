@@ -2,25 +2,663 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache">
+<meta name="theme-color" content="#0E0F14">
 <title>play_list</title>
+<meta name="description" content="일할 때, 운동할 때, 잠들 때. 지금 상황에 맞는 음악을 바로 틀고, 마음을 담아 음악을 선물하세요.">
+<meta property="og:title" content="play_list — 지금 듣고 싶은 음악">
+<meta property="og:description" content="상황별 재생목록과 음악 선물">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-html,body{margin:0;height:100%;overscroll-behavior-y:contain}
-body{display:flex;align-items:center;justify-content:center;font-family:Pretendard,sans-serif;background:#fff;color:#222}
-h1{font-weight:300;font-size:28px;margin:0 0 6px}b{font-weight:800}p{color:#999;font-size:14px;margin:0}
-#ptr{position:fixed;top:0;left:50%;transform:translate(-50%,-50px);width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-size:18px;color:#999;transition:transform .2s}
+:root{
+  --bg:#0E0F14;--bg2:#16171E;--card:#1C1D25;--line:rgba(255,255,255,.08);
+  --tx:#F4F4F6;--tx2:#A6A8B3;--tx3:#6E7180;--pt:#7C8CFF;--r:16px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);overscroll-behavior-y:contain}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;font-size:14px;line-height:1.4;word-break:keep-all;letter-spacing:-.01em;padding-bottom:calc(150px + var(--safe-b))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:var(--tx)}
+img{display:block}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:4px}
+
+/* 머리 */
+.top{display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{font-size:21px;font-weight:300;letter-spacing:-.03em}.logo b{font-weight:800}
+.logo i{font-style:normal;color:var(--pt)}
+.icbtn{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.icbtn svg{width:22px;height:22px}
+
+/* 인사·추천 */
+.hello{padding:10px 0 16px}
+.hello small{display:block;color:var(--tx3);font-size:12px;letter-spacing:.02em;margin-bottom:6px}
+.hello h1{margin:0;font-size:25px;font-weight:300;line-height:1.28;letter-spacing:-.035em}
+.hello h1 b{font-weight:800}
+.hero{position:relative;display:block;width:100%;text-align:left;border-radius:var(--r);overflow:hidden;min-height:178px;padding:20px;margin-bottom:30px}
+.hero .bg{position:absolute;inset:0;z-index:0}
+.hero .art{position:absolute;right:-6px;bottom:-10px;width:150px;height:150px;opacity:.95;z-index:1}
+.hero .in{position:relative;z-index:2;max-width:62%}
+.hero em{font-style:normal;display:inline-block;font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.18);margin-bottom:12px}
+.hero h2{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.04em}
+.hero p{margin:0;font-size:13px;opacity:.82}
+.hero .go{display:inline-flex;align-items:center;gap:6px;margin-top:18px;height:36px;padding:0 16px 0 12px;border-radius:99px;background:#fff;color:#111;font-weight:700;font-size:13px}
+.hero .go svg{width:16px;height:16px}
+
+/* 구역 제목 */
+.sec{margin-bottom:30px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.sh h3{margin:0;font-size:17px;font-weight:300;letter-spacing:-.03em}.sh h3 b{font-weight:800}
+.sh a,.sh button{font-size:12px;color:var(--tx3)}
+
+/* 상황 카드 */
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mood{position:relative;height:112px;border-radius:var(--r);overflow:hidden;text-align:left;padding:14px}
+.mood .bg{position:absolute;inset:0}
+.mood svg.mi{position:absolute;right:8px;bottom:6px;width:62px;height:62px;opacity:.9}
+.mood b{position:relative;display:block;font-size:16px;font-weight:800;letter-spacing:-.03em}
+.mood span{position:relative;display:block;font-size:11.5px;opacity:.78;margin-top:2px}
+.mood .now{position:absolute;right:10px;top:10px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.22)}
+.mood:active,.hero:active{transform:scale(.985)}
+.mood,.hero{transition:transform .15s}
+
+/* 가로 줄 */
+.row{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.tk{flex:0 0 132px;text-align:left}
+.tk .th{width:132px;height:74px;border-radius:12px;background:#222 center/cover;margin-bottom:7px}
+.tk b{display:block;font-size:12.5px;font-weight:600;line-height:1.3;max-height:2.6em;overflow:hidden}
+.tk span{display:block;font-size:11px;color:var(--tx3);margin-top:2px}
+
+/* 내 목록 */
+.lists{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-align:left}
+.li .cv{width:52px;height:52px;border-radius:12px;background:#2a2b35 center/cover;flex:none;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.li .cv i{background:center/cover}
+.li .tt{flex:1;min-width:0}
+.li .tt b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .tt span{font-size:12px;color:var(--tx3)}
+.li .pl{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none}
+.li .pl svg{width:16px;height:16px}
+.add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:48px;border-radius:var(--r);border:1px dashed rgba(255,255,255,.16);color:var(--tx2);font-size:13px}
+.add svg{width:16px;height:16px}
+
+/* 선물 띠 */
+.gift{position:relative;display:block;width:100%;text-align:left;border-radius:var(--r);overflow:hidden;padding:22px 20px;background:#F6EFE6;color:#2B2320}
+.gift small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;color:#C2553B;margin-bottom:8px}
+.gift h3{margin:0;font-size:21px;font-weight:300;line-height:1.3;letter-spacing:-.035em}.gift h3 b{font-weight:800}
+.gift p{margin:6px 0 0;font-size:12.5px;color:#7B6B62}
+.gift .env{position:absolute;right:14px;bottom:10px;width:118px;height:100px}
+.gift .in{position:relative;max-width:64%}
+.gift .gbtn{display:inline-flex;margin-top:16px;height:34px;align-items:center;padding:0 15px;border-radius:99px;background:#2B2320;color:#F6EFE6;font-size:12.5px;font-weight:700}
+
+/* 탭 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(14,15,20,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.tabs .wrap{display:flex;height:58px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--tx3)}
+.tabs button svg{width:23px;height:23px}
+.tabs button.on{color:var(--tx)}
+.view{display:none}.view.on{display:block}
+
+/* 플레이어 */
+#pl{position:fixed;left:0;right:0;z-index:50;background:var(--bg2);transition:top .32s cubic-bezier(.2,.8,.2,1),height .32s cubic-bezier(.2,.8,.2,1),border-radius .32s;overflow:hidden}
+#pl.mini{top:calc(100% - 58px - var(--safe-b) - 70px);height:70px;border-top:1px solid var(--line);cursor:pointer}
+#pl.full{top:0;height:100%;overflow-y:auto}
+#pl.off{top:100%;height:70px}
+#pl .vbox{position:absolute;background:#000;overflow:hidden;transition:all .32s cubic-bezier(.2,.8,.2,1);z-index:2}
+#pl.mini .vbox,#pl.off .vbox{left:12px;top:8px;width:96px;height:54px;border-radius:8px}
+#pl.full .vbox{left:20px;top:64px;width:calc(100% - 40px);max-width:520px;height:auto;aspect-ratio:16/9;border-radius:14px}
+@media(min-width:560px){#pl.full .vbox{left:calc(50% - 260px)}}
+#pl .vbox iframe,#yt{width:100%;height:100%;border:0;display:block}
+#pl.mini .vbox iframe{pointer-events:none}
+.mb{position:absolute;left:120px;right:8px;top:0;height:70px;display:flex;align-items:center;gap:4px}
+#pl.full .mb{display:none}
+.mb .tt{flex:1;min-width:0}
+.mb .tt b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb .tt span{display:block;font-size:11.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb .ctl{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.mb .ctl svg{width:24px;height:24px}
+.mprog{position:absolute;left:0;bottom:0;height:2px;background:var(--pt);width:0}
+#pl.full .mprog{display:none}
+.fp{display:none}
+#pl.full .fp{display:block}
+.fp .bar{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 10px}
+.fp .bar span{font-size:12px;color:var(--tx3)}
+.fp .body{padding:0 20px;max-width:560px;margin:0 auto}
+.fp .sp{height:calc((min(100vw,560px) - 40px) * .5625 + 22px)}
+.fp h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.03em;line-height:1.3}
+.fp .ch{font-size:12.5px;color:var(--tx3);margin-top:4px}
+.prog{margin:18px 0 4px;height:18px;display:flex;align-items:center;cursor:pointer}
+.prog .tr{position:relative;flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.12)}
+.prog .fl{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#fff;width:0}
+.tm{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.ctls{display:flex;align-items:center;justify-content:center;gap:30px;margin:12px 0 20px}
+.ctls button svg{width:30px;height:30px}
+.ctls .big{width:66px;height:66px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center}
+.ctls .big svg{width:28px;height:28px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+.acts button{height:58px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:var(--tx2)}
+.acts button svg{width:21px;height:21px}
+.acts button.on{color:var(--pt);border-color:rgba(124,140,255,.35)}
+.note{font-size:11.5px;color:var(--tx3);background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px;margin-bottom:22px;display:flex;gap:8px;align-items:flex-start}
+.note svg{width:15px;height:15px;flex:none;margin-top:1px}
+.qh{font-size:13px;font-weight:700;margin-bottom:8px}.qh span{font-weight:400;color:var(--tx3);margin-left:4px}
+.q{display:flex;flex-direction:column;padding-bottom:40px}
+.qi{display:flex;align-items:center;gap:12px;padding:7px 0;text-align:left;width:100%}
+.qi .th{width:72px;height:40px;border-radius:8px;background:#222 center/cover;flex:none;position:relative}
+.qi.on .th:after{content:"";position:absolute;inset:0;border-radius:8px;background:rgba(14,15,20,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Crect x='5' y='9' width='2.4' height='8' rx='1'/%3E%3Crect x='10.8' y='5' width='2.4' height='12' rx='1'/%3E%3Crect x='16.6' y='11' width='2.4' height='6' rx='1'/%3E%3C/svg%3E") center/20px no-repeat}
+.qi .tt{flex:1;min-width:0}
+.qi .tt b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi.on .tt b{color:var(--pt)}
+.qi .tt span{font-size:11.5px;color:var(--tx3)}
+
+/* 바닥 창 */
+.dim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.dim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:var(--bg2);border-radius:20px 20px 0 0;max-height:88vh;overflow-y:auto;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(20px + var(--safe-b))}
+.sheet.on{transform:none}
+.sheet .in{max-width:560px;margin:0 auto;padding:10px 20px 0}
+.sheet .grab{width:38px;height:4px;border-radius:4px;background:rgba(255,255,255,.16);margin:0 auto 16px}
+.sheet h3{margin:0 0 4px;font-size:19px;font-weight:300;letter-spacing:-.03em}.sheet h3 b{font-weight:800}
+.sheet .sub{font-size:12.5px;color:var(--tx3);margin:0 0 16px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;color:var(--tx2);margin-bottom:6px}
+.fld input,.fld textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;font-size:14px;outline:0}
+.fld input:focus,.fld textarea:focus{border-color:rgba(124,140,255,.5)}
+.fld textarea{min-height:96px;resize:none;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:50px;border-radius:14px;background:#fff;color:#111;font-weight:700;font-size:14.5px}
+.btn.sub2{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+.btn svg{width:18px;height:18px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.hint{font-size:11.5px;color:var(--tx3);margin:-4px 0 12px}
+.pick{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.pk{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
+.pk .th{width:64px;height:36px;border-radius:7px;background:#222 center/cover;flex:none}
+.pk b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .x{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--tx3)}
+.pk .x svg{width:16px;height:16px}
+.themes{display:flex;gap:8px;margin-bottom:14px}
+.themes button{flex:1;height:58px;border-radius:12px;border:1px solid transparent;position:relative;font-size:11px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px}
+.themes button.on{border-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{height:32px;padding:0 13px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--tx2)}
+.chips button.on{background:#fff;color:#111;border-color:#fff}
+.mitem{display:flex;align-items:center;gap:12px;width:100%;height:52px;font-size:14.5px;text-align:left;border-bottom:1px solid var(--line)}
+.mitem svg{width:20px;height:20px;color:var(--tx2)}
+.mitem.red{color:#FF8787}
+
+/* 빈 상태·토스트 */
+.empty{text-align:center;padding:40px 10px;color:var(--tx3);font-size:13px}
+.empty svg{width:64px;height:64px;margin:0 auto 12px;opacity:.7}
+.toast{position:fixed;left:50%;bottom:calc(150px + var(--safe-b));transform:translate(-50%,20px);z-index:90;background:#fff;color:#111;font-size:13px;font-weight:600;padding:11px 18px;border-radius:99px;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 페이지 머리 */
+.ph{padding:8px 0 18px}
+.ph h1{margin:0;font-size:25px;font-weight:300;letter-spacing:-.035em}.ph h1 b{font-weight:800}
+.ph p{margin:4px 0 0;color:var(--tx3);font-size:12.5px}
+.gl{display:flex;flex-direction:column;gap:8px}
+.gi{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);width:100%;text-align:left}
+.gi .sw{width:44px;height:44px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center}
+.gi .sw svg{width:24px;height:24px}
+.gi .tt{flex:1;min-width:0}.gi .tt b{display:block;font-size:14px;font-weight:700}.gi .tt span{display:block;font-size:12px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 받은 선물 화면 */
+#gv{position:fixed;inset:0;z-index:100;display:none;overflow-y:auto;background:#0E0F14}
+#gv.on{display:block}
+.gstage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px}
+.gstage .to{font-size:13px;color:var(--tx2);margin-bottom:6px;text-align:center}
+.gstage .hd{font-size:24px;font-weight:300;letter-spacing:-.035em;text-align:center;margin-bottom:34px;line-height:1.3}.gstage .hd b{font-weight:800}
+.envw{position:relative;width:280px;height:190px;cursor:pointer;perspective:900px}
+.envw .back{position:absolute;inset:0;border-radius:10px;filter:brightness(.86)}
+.envw .letter{position:absolute;left:16px;right:16px;top:14px;height:150px;border-radius:8px;background:#fff;opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1) .35s,opacity .2s .3s;z-index:2;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px}
+.envw .front{position:absolute;inset:0;z-index:3;border-radius:10px;clip-path:polygon(0 30%,50% 64%,100% 30%,100% 100%,0 100%)}
+.envw .flap{position:absolute;left:0;right:0;top:0;height:118px;z-index:4;transform-origin:top;transition:transform .55s ease,z-index 0s .3s;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:10px 10px 0 0}
+.envw .seal{position:absolute;left:50%;top:94px;width:40px;height:40px;margin-left:-20px;border-radius:50%;z-index:5;display:flex;align-items:center;justify-content:center;transition:opacity .3s}
+.envw .seal svg{width:20px;height:20px}
+.envw.open .flap{transform:rotateX(180deg);z-index:1}
+.envw.open .seal{opacity:0}
+.envw.open .letter{transform:translateY(-120px);opacity:1}
+.envw:not(.open){animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+.tap{margin-top:26px;font-size:12px;color:var(--tx3);text-align:center}
+.card{width:100%;max-width:400px;border-radius:20px;overflow:hidden;opacity:0;transform:translateY(30px);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.card.on{opacity:1;transform:none}
+.card .cvid{aspect-ratio:16/9;background:#000}
+.card .cvid iframe{width:100%;height:100%;border:0;display:block}
+.card .cb{padding:22px 22px 24px}
+.card .cto{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.7}
+.card .cmsg{font-size:16px;line-height:1.6;margin:10px 0 16px;white-space:pre-wrap;word-break:keep-all}
+.card .cfr{font-size:13px;text-align:right;opacity:.8}
+.card .csongs{margin-top:16px;border-top:1px solid rgba(0,0,0,.1);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+.card .csongs button{display:flex;gap:8px;align-items:center;text-align:left;font-size:12.5px;font-weight:600;padding:4px 0}
+.card .csongs svg{width:14px;height:14px;flex:none}
+.gacts{width:100%;max-width:400px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;opacity:0;transition:opacity .5s .4s}
+.gacts.on{opacity:1}
+.wait{text-align:center}
+.wait .dd{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.wait p{color:var(--tx2);font-size:13px;margin-top:10px}
+
+/* 당겨서 새로 고침 */
+#ptr{position:fixed;top:0;left:50%;transform:translate(-50%,-50px);width:36px;height:36px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:200;transition:transform .2s}
 #ptr.spin span{display:inline-block;animation:r .7s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div id="ptr"><span>↻</span></div>
-<div style="text-align:center"><h1><b>play</b>_list</h1><p>준비 중입니다</p></div>
+
+<!-- 홈 -->
+<main class="view on" id="v-home">
+  <div class="wrap">
+    <header class="top">
+      <div class="logo"><b>play</b><i>_</i>list</div>
+      <button class="icbtn" onclick="openGiftMaker()" aria-label="음악 선물하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5" fill="rgba(255,255,255,.06)"/><path d="M2.5 6.2h19V9h-19z"/><path d="M12 6.2v14.3"/><path d="M12 6.2c-1.5-3.6-5.6-3.4-5.1-.9.3 1.2 3 .9 5.1.9zM12 6.2c1.5-3.6 5.6-3.4 5.1-.9-.3 1.2-3 .9-5.1.9z"/></svg></button>
+    </header>
+    <section class="hello">
+      <small id="hTime"></small>
+      <h1 id="hText"></h1>
+    </section>
+    <button class="hero" id="hero"></button>
+
+    <section class="sec">
+      <div class="sh"><h3><b>상황별</b> 재생</h3></div>
+      <div class="moods" id="moods"></div>
+    </section>
+
+    <section class="sec" id="recentSec" style="display:none">
+      <div class="sh"><h3><b>최근</b> 들은 곡</h3></div>
+      <div class="row" id="recent"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sh"><h3><b>내</b> 재생목록</h3><button onclick="go('lists')">전체 보기</button></div>
+      <div class="lists" id="homeLists"></div>
+    </section>
+
+    <section class="sec">
+      <button class="gift" onclick="go('gift')">
+        <svg class="env" viewBox="0 0 120 100" fill="none" stroke="#2B2320" stroke-width="1.3" stroke-linejoin="round">
+          <rect x="16" y="10" width="72" height="52" rx="3" fill="#fff" transform="rotate(-8 52 36)"/>
+          <path d="M34 28h34M34 36h28M34 44h20" stroke="#C2553B" stroke-width="1.2" transform="rotate(-8 52 36)"/>
+          <path d="M8 44h92v48H8z" fill="#E8D9C6"/>
+          <path d="M8 44l46 30 46-30" fill="#F2E6D6"/>
+          <circle cx="54" cy="66" r="9" fill="#C2553B" stroke="none"/>
+          <path d="M51.5 66.8c0-1.4 2.5-2.2 2.5-.4 0-1.8 2.5-1 2.5.4 0 1.6-2.5 3-2.5 3s-2.5-1.4-2.5-3z" fill="#fff" stroke="none"/>
+          <path d="M100 20c0 3-2 5-2 5M104 26c-2 0-4 1-4 1" stroke="#C2553B"/>
+        </svg>
+        <div class="in">
+          <small>MUSIC GIFT</small>
+          <h3>노래 한 곡에<br><b>마음을 담아</b> 보내세요</h3>
+          <p>앱이 없어도 링크로 열어 봐요</p>
+          <span class="gbtn">음악 선물하기</span>
+        </div>
+      </button>
+    </section>
+  </div>
+</main>
+
+<!-- 내 목록 -->
+<main class="view" id="v-lists">
+  <div class="wrap">
+    <header class="top"><div class="logo"><b>play</b><i>_</i>list</div></header>
+    <div class="ph"><h1><b>내</b> 재생목록</h1><p>유튜브 링크를 붙여 넣어 나만의 목록을 만들어요</p></div>
+    <div class="lists" id="allLists"></div>
+  </div>
+</main>
+
+<!-- 선물 -->
+<main class="view" id="v-gift">
+  <div class="wrap">
+    <header class="top"><div class="logo"><b>play</b><i>_</i>list</div></header>
+    <div class="ph"><h1><b>음악</b> 선물함</h1><p>보낸 선물과 받은 선물을 모아 둬요</p></div>
+    <button class="btn" onclick="openGiftMaker()" style="margin-bottom:28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>새 음악 선물 만들기</button>
+    <div class="sec"><div class="sh"><h3><b>보낸</b> 선물</h3></div><div class="gl" id="sentList"></div></div>
+    <div class="sec"><div class="sh"><h3><b>받은</b> 선물</h3></div><div class="gl" id="gotList"></div></div>
+  </div>
+</main>
+
+<!-- 탭 -->
+<nav class="tabs"><div class="wrap">
+  <button data-t="home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H14.5v-5.5h-5V20H4z"/></svg>홈</button>
+  <button data-t="lists" onclick="go('lists')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 6.5h11M4 11.5h11M4 16.5h6"/><circle cx="17" cy="17" r="2.6"/><path d="M19.6 17V7.5l2 1"/></svg>내 목록</button>
+  <button data-t="gift" onclick="go('gift')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg>선물함</button>
+</div></nav>
+
+<!-- 플레이어 -->
+<div id="pl" class="off">
+  <div class="vbox"><div id="yt"></div></div>
+  <div class="mb" onclick="openPlayer()">
+    <div class="tt"><b id="mT">재생할 곡을 골라 주세요</b><span id="mS"></span></div>
+    <button class="ctl" onclick="event.stopPropagation();toggle()" aria-label="재생"><svg id="mIc" viewBox="0 0 24 24" fill="currentColor"></svg></button>
+    <button class="ctl" onclick="event.stopPropagation();next()" aria-label="다음 곡"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6.5v11l8.5-5.5zM16.5 6h2v12h-2z"/></svg></button>
+  </div>
+  <div class="mprog" id="mP"></div>
+  <div class="fp">
+    <div class="bar">
+      <button class="icbtn" onclick="closePlayer()" aria-label="내리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <span id="fSrc"></span>
+      <button class="icbtn" onclick="shareSong()" aria-label="공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5 12 4l4 3.5"/><path d="M6 11H5v9h14v-9h-1"/></svg></button>
+    </div>
+    <div class="body">
+      <div class="sp"></div>
+      <h2 id="fT"></h2>
+      <div class="ch" id="fC"></div>
+      <div class="prog" id="prog"><div class="tr"><div class="fl" id="fP"></div></div></div>
+      <div class="tm"><span id="tC">0:00</span><span id="tD">0:00</span></div>
+      <div class="ctls">
+        <button onclick="prev()" aria-label="이전 곡"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 6.5v11L9.5 12zM5.5 6h2v12h-2z"/></svg></button>
+        <button class="big" onclick="toggle()" aria-label="재생"><svg id="fIc" viewBox="0 0 24 24" fill="currentColor"></svg></button>
+        <button onclick="next()" aria-label="다음 곡"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6.5v11l8.5-5.5zM16.5 6h2v12h-2z"/></svg></button>
+      </div>
+      <div class="acts">
+        <button id="tmBtn" onclick="openTimer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M18.5 14.5A7 7 0 1 1 9.5 5.5a5.6 5.6 0 0 0 9 9z" fill="rgba(255,255,255,.06)"/><path d="M16 3.5v3M14.5 5h3"/></svg><span id="tmTx">자동 끄기</span></button>
+        <button onclick="openAddTo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 6.5h11M4 11.5h11M4 16.5h7"/><path d="M18 13v8M14 17h8"/></svg>목록에 담기</button>
+        <button onclick="giftCurrent()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5" fill="rgba(255,255,255,.06)"/><path d="M2.5 6.2h19V9h-19zM12 6.2v14.3"/><path d="M12 6.2c-1.5-3.6-5.6-3.4-5.1-.9.3 1.2 3 .9 5.1.9zM12 6.2c1.5-3.6 5.6-3.4 5.1-.9-.3 1.2-3 .9-5.1.9z"/></svg>선물하기</button>
+      </div>
+      <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1" stroke-linecap="round"/></svg><span>유튜브 규정상 화면이 꺼지거나 다른 앱으로 나가면 음악이 멈춰요. 들으실 때는 화면을 켜 두세요.</span></div>
+      <div class="qh">다음 곡<span id="qN"></span></div>
+      <div class="q" id="q"></div>
+    </div>
+  </div>
+</div>
+
+<div class="dim" id="dim" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"><div class="in"><div class="grab"></div><div id="sheetBody"></div></div></div>
+
+<!-- 받은 선물 화면 -->
+<div id="gv"></div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-(function(){var y0=null,d=0,p=document.getElementById('ptr');
-function start(y){if((window.scrollY||0)<=0)y0=y}
+/* ───── 상황별 목록 ───── */
+const MOODS=[
+ {k:'work',n:'일할 때',d:'가사 없이 집중',g:'linear-gradient(140deg,#3A4FD9 0%,#6A4BE0 100%)',
+  t:[['0zfwYWHRWhQ','2시간 집중 · 작업할 때 듣는 가사 없는 곡','SISO Wave'],['OlfX8sI5MjQ','뇌를 깨우는 초집중 음악','Music for the Grind'],['wouMGz1k7K8','집중력 1등 공부 플레이리스트','obne music'],['T-GKSmd1ke0','1시간 집중 음악 (가사 없음)','Velvet Music Box'],['jfKfPfyJRdk','로파이 라디오 · 24시간','Lofi Girl']]},
+ {k:'gym',n:'운동할 때',d:'140BPM 신나게',g:'linear-gradient(140deg,#E8364A 0%,#FF8A3D 100%)',
+  t:[['xzwAn-G313g','운동에만 몰입하고 싶을 때 (140BPM+)','런플뮤직'],['wq1kh2JoeDc','지루할 틈 없는 60분 운동 음악','런플뮤직'],['1IJ7D3RESEU','러닝 160BPM 빠른 비트','Jay\'s Music']]},
+ {k:'drive',n:'운전할 때',d:'창문 열고 달리는 길',g:'linear-gradient(140deg,#0B8F8A 0%,#2E7BD6 100%)',
+  t:[['DRdAgeHuL_g','운전할 때 무조건 듣는 드라이브 노래','SISO Wave'],['9hA9Og5Wt5o','운전할 때 듣기 좋은 감성 노래','모멘트플리'],['6KOHEbTfmiU','차 안에서 듣기 좋은 노래 모음','Groovy그루비'],['40c38nMIn88','운전할 때 잠 깨는 노래 모음','피버TV']]},
+ {k:'sleep',n:'잠들 때',d:'잔잔한 피아노',g:'linear-gradient(140deg,#1E2350 0%,#4E3A8E 100%)',
+  t:[['hS08oMRqoM0','피아노·새소리 수면음악 1시간','morningpop'],['6I7Y48pLECc','조용한 수면음악 1시간 30분','핫도그뮤직'],['zYUSEraY7zM','빗소리 피아노 수면 음악 3시간','Tido Kang'],['T9LHoCf9584','자기 전 듣기 좋은 피아노 3시간','피아노 연주']]},
+ {k:'cafe',n:'카페에서',d:'커피 한 잔과 재즈',g:'linear-gradient(140deg,#7A4A30 0%,#C98A52 100%)',
+  t:[['gT3EkJDgYJI','손님들이 좋아하는 카페 재즈','MONKEY BGM'],['Bl3At3Hlef8','카페 재즈 100분 연속재생','엘스의 하루음악']]},
+ {k:'rain',n:'비 오는 날',d:'창가에 앉아서',g:'linear-gradient(140deg,#2C3E7A 0%,#5B8FC9 100%)',
+  t:[['XcWGMS647zk','비 오는 날 틀어 두기 좋은 팝송','Soul Cafe'],['e5FYnMwQDoc','비 오는 날 카페 팝','Soul Cafe'],['7_TdCIwypNM','비 내리는 카페거리 감성 팝','Soul Cafe']]}
+];
+/* 상황별 그림 (가는 선) */
+const ART={
+ work:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="16" width="34" height="22" rx="2" fill="rgba(255,255,255,.14)"/><path d="M6 42h42l-3 4H9z" fill="rgba(255,255,255,.1)"/><path d="M16 23h14M16 28h20M16 33h9"/><path d="M50 34h7v8a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4v-8z" fill="rgba(255,255,255,.18)"/><path d="M57 36h2a2 2 0 0 1 0 4h-2"/><path d="M52 28c1-2-1-3 0-5M55 28c1-2-1-3 0-5" opacity=".7"/></svg>',
+ gym:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="22" width="6" height="20" rx="2" fill="rgba(255,255,255,.18)"/><rect x="14" y="26" width="5" height="12" rx="1.5" fill="rgba(255,255,255,.1)"/><rect x="50" y="22" width="6" height="20" rx="2" fill="rgba(255,255,255,.18)"/><rect x="45" y="26" width="5" height="12" rx="1.5" fill="rgba(255,255,255,.1)"/><path d="M19 32h26"/><path d="M28 12l-2 6h5l-3 7" opacity=".8"/></svg>',
+ drive:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="34" r="20" fill="rgba(255,255,255,.08)"/><circle cx="32" cy="34" r="5" fill="rgba(255,255,255,.18)"/><path d="M13 30c6-3 12-4 19-4s13 1 19 4M29 38l-6 14M35 38l6 14"/><path d="M50 10c3 1 5 3 6 6M47 6c5 1 9 5 11 10" opacity=".6"/></svg>',
+ sleep:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M42 44a18 18 0 1 1-14-30 14 14 0 0 0 14 30z" fill="rgba(255,255,255,.16)"/><path d="M46 14h6l-6 7h6M52 26h4l-4 5h4" opacity=".75"/><circle cx="50" cy="40" r="1" fill="#fff"/><circle cx="20" cy="50" r=".8" fill="#fff"/></svg>',
+ cafe:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M12 28h30v10a12 12 0 0 1-12 12h-6a12 12 0 0 1-12-12z" fill="rgba(255,255,255,.16)"/><path d="M42 31h4a5 5 0 0 1 0 10h-5"/><path d="M8 54h40"/><path d="M22 22c2-3-2-5 0-9M30 22c2-3-2-5 0-9" opacity=".75"/><path d="M52 14v10a2.5 2.5 0 1 1-2-2.4M52 14l5-1.5" opacity=".8"/></svg>',
+ rain:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 34a22 22 0 0 1 44 0c-3-3-7-3-11 0-3-3-8-3-11 0-3-3-8-3-11 0-4-3-8-3-11 0z" fill="rgba(255,255,255,.16)"/><path d="M32 12v-2M32 34v14a4 4 0 0 1-8 0"/><path d="M14 44l-2 4M22 48l-2 4M46 42l-2 4M52 48l-2 4" opacity=".7"/></svg>'
+};
+
+/* ───── 저장 ───── */
+const K='playlist_v1';
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=Object.assign({lists:[],recent:[],sent:[],got:[]},S||{});
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+const th=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ───── 시간대 추천 ───── */
+function recommend(){
+  const h=new Date().getHours(),d=new Date().getDay();
+  if(h<5||h>=23)return['sleep','오늘 하루 수고했어요','<b>잠들기 전</b>,<br>잔잔하게'];
+  if(h<9)return['drive','출근길','<b>출근길</b>을<br>가볍게 열어요'];
+  if(h<12)return d===0||d===6?['cafe','느긋한 주말 오전','<b>주말 오전</b>엔<br>커피와 재즈'] :['work','오전 업무 시간','<b>집중이 필요한</b><br>오전이에요'];
+  if(h<13)return['cafe','점심시간','<b>점심 한 잔</b>,<br>잠깐 쉬어 가요'];
+  if(h<18)return['work','오후 업무 시간','<b>오후도</b><br>몰입해서 끝내요'];
+  if(h<21)return['gym','퇴근 후','<b>퇴근 후</b><br>운동하기 좋은 시간'];
+  return['rain','하루의 끝','<b>밤에는</b><br>감성 한 스푼'];
+}
+function renderHome(){
+  const [k,when,txt]=recommend(),m=MOODS.find(x=>x.k===k);
+  const now=new Date();
+  $('hTime').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 · ${when}`;
+  $('hText').innerHTML=txt;
+  $('hero').innerHTML=`<div class="bg" style="background:${m.g}"></div><div class="art">${ART[k].replace('viewBox','width="150" height="150" viewBox')}</div>
+    <div class="in"><em>지금 추천</em><h2>${m.n}</h2><p>${m.d} · ${m.t.length}개 모음</p>
+    <span class="go"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>바로 재생</span></div>`;
+  $('hero').onclick=()=>playMood(k,0);
+  $('moods').innerHTML=MOODS.map(x=>`<button class="mood" onclick="playMood('${x.k}',0)"><div class="bg" style="background:${x.g}"></div>${ART[x.k].replace('<svg','<svg class="mi"')}<b>${x.n}</b><span>${x.d}</span>${x.k===k?'<i class="now" style="font-style:normal">추천</i>':''}</button>`).join('');
+  // 최근
+  $('recentSec').style.display=S.recent.length?'':'none';
+  $('recent').innerHTML=S.recent.slice(0,12).map((r,i)=>`<button class="tk" onclick="playRecent(${i})"><div class="th" style="background-image:url(${th(r.id)})"></div><b>${esc(r.t)}</b><span>${esc(r.a||'')}</span></button>`).join('');
+  $('homeLists').innerHTML=listsHTML(S.lists.slice(0,3))+`<button class="add" onclick="newList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>새 재생목록 만들기</button>`;
+}
+function listsHTML(arr){
+  return arr.map(l=>{const i=S.lists.indexOf(l);const c=l.tracks.slice(0,4);
+    const cv=c.length>=4?c.map(t=>`<i style="background-image:url(${th(t.id)})"></i>`).join(''):'';
+    const one=c.length&&c.length<4?`style="background-image:url(${th(c[0].id)});display:block"`:'';
+    return`<div class="li" onclick="openList(${i})"><div class="cv" ${one}>${cv||(c.length?'':`<svg viewBox="0 0 24 24" fill="none" stroke="#6E7180" stroke-width="1.3" style="width:22px;height:22px;margin:15px"><circle cx="9" cy="17" r="3"/><path d="M12 17V5l7 2"/></svg>`)}</div>
+    <div class="tt"><b>${esc(l.name)}</b><span>${l.tracks.length}곡</span></div>
+    ${l.tracks.length?`<button class="pl" onclick="event.stopPropagation();playList(${i},0)" aria-label="재생"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg></button>`:''}</div>`}).join('');
+}
+function renderLists(){
+  $('allLists').innerHTML=(S.lists.length?listsHTML(S.lists):`<div class="empty"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="10" y="14" width="34" height="38" rx="3"/><path d="M17 24h20M17 31h20M17 38h12"/><circle cx="46" cy="44" r="6" fill="rgba(255,255,255,.06)"/><path d="M52 44V28l5 2"/></svg>아직 만든 목록이 없어요</div>`)+`<button class="add" onclick="newList()" style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>새 재생목록 만들기</button>`;
+}
+function renderGift(){
+  const it=(g,i,kind)=>{const T=THEMES[g.th]||THEMES[0];return`<button class="gi" onclick="${kind==='s'?`sentMenu(${i})`:`openGot(${i})`}"><div class="sw" style="background:${T.bg};color:${T.ac}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></div><div class="tt"><b>${kind==='s'?esc(g.to||'받는 분')+'에게':esc(g.fr||'누군가')+'에게서'}</b><span>${esc(g.s[0][1])}${g.s.length>1?` 외 ${g.s.length-1}곡`:''} · ${g.at||''}</span></div></button>`};
+  $('sentList').innerHTML=S.sent.length?S.sent.map((g,i)=>it(g,i,'s')).join(''):'<div class="empty" style="padding:16px">아직 보낸 선물이 없어요</div>';
+  $('gotList').innerHTML=S.got.length?S.got.map((g,i)=>it(g,i,'g')).join(''):'<div class="empty" style="padding:16px">받은 선물은 링크를 열면 여기 모여요</div>';
+}
+function go(t){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='home')renderHome();if(t==='lists')renderLists();if(t==='gift')renderGift();
+  scrollTo(0,0);
+}
+
+/* ───── 유튜브 재생기 ───── */
+let P=null,ready=false,Q=[],qi=0,src='',pend=null,playing=false,sleepAt=0,sleepT=null;
+window.onYouTubeIframeAPIReady=function(){
+  P=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3},
+    events:{onReady:()=>{ready=true;if(pend){load(pend);pend=null}},
+      onStateChange:e=>{playing=e.data===1;icons();if(e.data===0)next(true);
+        if(e.data===1){const d=P.getVideoData&&P.getVideoData();const c=Q[qi];if(c&&d&&d.title&&c.auto){c.t=d.title;c.a=d.author;c.auto=0;fixTitle(c);meta()}}},
+      onError:e=>{toast('이 영상은 여기서 재생할 수 없어 다음 곡으로 넘어가요');setTimeout(()=>next(true),900)}}});
+};
+(function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('유튜브에 연결할 수 없어요');document.head.appendChild(s)})();
+function load(id){if(!ready||!P||!P.loadVideoById){pend=id;return}P.loadVideoById(id)}
+function setQueue(list,i,name){Q=list.map(x=>({id:x.id,t:x.t,a:x.a,auto:x.auto}));qi=i;src=name;start()}
+function start(){const c=Q[qi];if(!c)return;load(c.id);addRecent(c);meta();
+  const pl=$('pl');if(pl.classList.contains('off')){pl.className='mini'}}
+function meta(){const c=Q[qi]||{};$('mT').textContent=c.t||'';$('mS').textContent=(c.a?c.a+' · ':'')+src;
+  $('fT').textContent=c.t||'';$('fC').textContent=c.a||'';$('fSrc').textContent=src;
+  $('qN').textContent=`${qi+1} / ${Q.length}`;
+  $('q').innerHTML=Q.map((x,i)=>`<button class="qi ${i===qi?'on':''}" onclick="qi=${i};start()"><div class="th" style="background-image:url(${th(x.id)})"></div><div class="tt"><b>${esc(x.t)}</b><span>${esc(x.a||'')}</span></div></button>`).join('');
+  if('mediaSession'in navigator&&c.id){try{navigator.mediaSession.metadata=new MediaMetadata({title:c.t,artist:c.a||'',album:'play_list',artwork:[{src:th(c.id),sizes:'320x180',type:'image/jpeg'}]})}catch(e){}}}
+const IC_PLAY='<path d="M7 5.5v13l11-6.5z"/>',IC_PAUSE='<rect x="6.5" y="5" width="3.8" height="14" rx="1"/><rect x="13.7" y="5" width="3.8" height="14" rx="1"/>';
+function icons(){$('mIc').innerHTML=$('fIc').innerHTML=playing?IC_PAUSE:IC_PLAY}
+function toggle(){if(!P||!P.getPlayerState)return;playing?P.pauseVideo():P.playVideo()}
+function next(auto){if(!Q.length)return;if(qi<Q.length-1){qi++;start()}else if(auto){qi=0;start()}else toast('마지막 곡이에요')}
+function prev(){if(!Q.length)return;if(P&&P.getCurrentTime&&P.getCurrentTime()>5){P.seekTo(0,true);return}if(qi>0){qi--;start()}}
+/* 뒤로 가기 버튼으로 창 닫기 */
+let popPending=0,pushQ=[];
+function pushH(o){if(popPending)pushQ.push(o);else history.pushState(o,'')}
+function backH(){popPending++;history.back()}
+addEventListener('popstate',()=>{if(popPending){popPending--;if(!popPending){pushQ.forEach(o=>history.pushState(o,''));pushQ=[]}return}
+  if($('sheet').classList.contains('on'))closeSheet(true);else if($('pl').classList.contains('full'))closePlayer(true)});
+function openPlayer(){if(!Q.length)return;$('pl').className='full';document.body.style.overflow='hidden';pushH({p:1})}
+function closePlayer(fromPop){if(!$('pl').classList.contains('full'))return;$('pl').className=Q.length?'mini':'off';document.body.style.overflow='';if(!fromPop)backH()}
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+setInterval(()=>{if(!P||!P.getDuration)return;const d=P.getDuration()||0,c=P.getCurrentTime()||0,p=d?c/d*100:0;
+  $('mP').style.width=$('fP').style.width=p+'%';$('tC').textContent=fmt(c);$('tD').textContent=fmt(d);
+  if(sleepAt){const left=sleepAt-Date.now();if(left<=0){P.pauseVideo();sleepAt=0;$('tmTx').textContent='자동 끄기';$('tmBtn').classList.remove('on');toast('자동 끄기로 음악을 멈췄어요')}else $('tmTx').textContent=fmt(left/1000)+' 뒤 끔'}},500);
+$('prog').addEventListener('click',e=>{if(!P||!P.getDuration)return;const r=e.currentTarget.getBoundingClientRect();P.seekTo((e.clientX-r.left)/r.width*P.getDuration(),true)});
+if('mediaSession'in navigator){try{navigator.mediaSession.setActionHandler('nexttrack',()=>next());navigator.mediaSession.setActionHandler('previoustrack',()=>prev())}catch(e){}}
+
+function playMood(k,i){const m=MOODS.find(x=>x.k===k);setQueue(m.t.map(x=>({id:x[0],t:x[1],a:x[2]})),i,m.n);openPlayer()}
+function playList(li,i){const l=S.lists[li];if(!l.tracks.length)return toast('먼저 곡을 담아 주세요');setQueue(l.tracks,i,l.name);openPlayer()}
+function playRecent(i){setQueue(S.recent,i,'최근 들은 곡');openPlayer()}
+function addRecent(c){S.recent=[{id:c.id,t:c.t,a:c.a}].concat(S.recent.filter(r=>r.id!==c.id)).slice(0,20);save();if($('v-home').classList.contains('on'))renderHome()}
+function fixTitle(c){[S.recent,...S.lists.map(l=>l.tracks)].forEach(arr=>arr.forEach(t=>{if(t.id===c.id&&t.auto){t.t=c.t;t.a=c.a;t.auto=0}}));save()}
+
+/* ───── 바닥 창 ───── */
+function sheet(html,keep){$('sheetBody').innerHTML=html;if($('sheet').classList.contains('on')){if(!keep)$('sheet').scrollTop=0;return}$('dim').classList.add('on');$('sheet').classList.add('on');$('sheet').scrollTop=0;pushH({s:1})}
+function closeSheet(fromPop){if(!$('sheet').classList.contains('on'))return;$('dim').classList.remove('on');$('sheet').classList.remove('on');if(!fromPop)backH()}
+
+/* 자동 끄기 */
+function openTimer(){sheet(`<h3><b>자동</b> 끄기</h3><p class="sub">정한 시간이 지나면 음악을 멈춰요</p><div class="chips">${[0,15,30,45,60,90].map(m=>`<button class="${(m===0&&!sleepAt)?'on':''}" onclick="setSleep(${m})">${m?m+'분':'끄지 않음'}</button>`).join('')}</div>`)}
+function setSleep(m){sleepAt=m?Date.now()+m*60000:0;$('tmBtn').classList.toggle('on',!!m);$('tmTx').textContent=m?m+'분 뒤 끔':'자동 끄기';closeSheet();toast(m?m+'분 뒤에 음악을 멈출게요':'자동 끄기를 껐어요')}
+
+/* ───── 내 목록 ───── */
+function newList(after){sheet(`<h3><b>새</b> 재생목록</h3><p class="sub">어떤 순간에 들을 목록인가요?</p>
+  <div class="fld"><input id="nlName" maxlength="30" placeholder="예: 아침 산책, 야근할 때"></div>
+  <div class="chips">${['아침 산책','야근할 때','주말 대청소','기분 전환','집중 모드'].map(n=>`<button onclick="$('nlName').value='${n}'">${n}</button>`).join('')}</div>
+  <button class="btn" onclick="makeList(${after?1:0})">만들기</button>`);setTimeout(()=>$('nlName').focus(),300)}
+function makeList(after){const n=$('nlName').value.trim();if(!n)return toast('목록 이름을 적어 주세요');
+  S.lists.unshift({id:Date.now().toString(36),name:n,tracks:[]});save();closeSheet();
+  if(after&&Q[qi]){addTrack(0,Q[qi]);toast(`「${n}」에 담았어요`)}else setTimeout(()=>openList(0),320);renderHome();renderLists()}
+function parseId(u){u=(u||'').trim();let m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];if(/^[\w-]{11}$/.test(u))return u;return null}
+async function lookup(id){try{const r=await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${id}&format=json`);if(r.ok){const j=await r.json();return{t:j.title,a:j.author_name}}}catch(e){}return null}
+function openList(i,keep){const l=S.lists[i];if(!l)return;sheet(`<h3><b>${esc(l.name)}</b></h3><p class="sub">${l.tracks.length}곡</p>
+  <div class="fld"><label>유튜브 링크 붙여 넣기</label><input id="addUrl" placeholder="https://youtu.be/…" inputmode="url"></div>
+  <div class="btns" style="margin:-2px 0 16px"><button class="btn sub2" onclick="ytSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>유튜브에서 찾기</button><button class="btn" onclick="addUrl(${i})">목록에 추가</button></div>
+  <p class="hint">유튜브에서 곡을 찾은 뒤 「공유 → 링크 복사」해서 여기에 붙여 넣으세요</p>
+  ${l.tracks.length?`<button class="btn" style="margin-bottom:14px" onclick="closeSheet();setTimeout(()=>playList(${i},0),250)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>전체 재생</button>`:''}
+  <div class="pick">${l.tracks.map((t,j)=>`<div class="pk"><div class="th" style="background-image:url(${th(t.id)})" onclick="closeSheet();setTimeout(()=>playList(${i},${j}),250)"></div><b onclick="closeSheet();setTimeout(()=>playList(${i},${j}),250)">${esc(t.t)}</b><button class="x" onclick="delTrack(${i},${j})" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>
+  <button class="mitem" onclick="renameList(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>이름 바꾸기</button>
+  <button class="mitem" onclick="giftList(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 6.2h19V9h-19zM12 6.2v14.3"/></svg>이 목록 선물하기 (앞 5곡)</button>
+  <button class="mitem red" onclick="delList(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/></svg>목록 지우기</button>`,keep)}
+function ytSearch(){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('노래 '),'_blank')}
+async function addUrl(i){const id=parseId($('addUrl').value);if(!id)return toast('유튜브 링크를 확인해 주세요');
+  if(S.lists[i].tracks.some(t=>t.id===id))return toast('이미 담긴 곡이에요');
+  const info=await lookup(id);addTrack(i,{id,t:info?info.t:'새로 담은 곡',a:info?info.a:'',auto:info?0:1});toast('목록에 담았어요');openListRe(i)}
+function openListRe(i){const y=$('sheet').scrollTop;openList(i,1);$('sheet').scrollTop=y}
+function addTrack(i,c){const l=S.lists[i];if(l.tracks.some(t=>t.id===c.id))return;l.tracks.push({id:c.id,t:c.t,a:c.a||'',auto:c.auto?1:0});save();renderHome()}
+function delTrack(i,j){S.lists[i].tracks.splice(j,1);save();renderHome();renderLists();openListRe(i)}
+function renameList(i){const n=prompt('새 이름',S.lists[i].name);if(n&&n.trim()){S.lists[i].name=n.trim().slice(0,30);save();renderHome();renderLists();openListRe(i)}}
+function delList(i){if(!confirm(`「${S.lists[i].name}」 목록을 지울까요?`))return;S.lists.splice(i,1);save();closeSheet();renderHome();renderLists();toast('목록을 지웠어요')}
+function openAddTo(){const c=Q[qi];if(!c)return;sheet(`<h3><b>목록에</b> 담기</h3><p class="sub">${esc(c.t)}</p>
+  <div class="pick">${S.lists.map((l,i)=>`<button class="pk" onclick="addTrack(${i},Q[qi]);closeSheet();toast('「${esc(l.name).replace(/'/g,'')}」에 담았어요')"><div class="th" style="background-image:url(${l.tracks[0]?th(l.tracks[0].id):''})"></div><b>${esc(l.name)}</b><span style="font-size:11px;color:var(--tx3)">${l.tracks.length}곡</span></button>`).join('')}</div>
+  <button class="add" onclick="newList(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>새 목록 만들어 담기</button>`)}
+
+/* ───── 음악 선물 ───── */
+const THEMES=[
+ {n:'크림',bg:'#F6EFE6',tx:'#2B2320',ac:'#C2553B',env:'#E8D9C6',flap:'#DCC8B0'},
+ {n:'밤하늘',bg:'#1F2447',tx:'#F1EEFF',ac:'#B9A8FF',env:'#2B3263',flap:'#363E78'},
+ {n:'벚꽃',bg:'#FBE9EC',tx:'#3A2228',ac:'#E0607A',env:'#F4CFD6',flap:'#EDB9C3'},
+ {n:'숲',bg:'#E7EFE6',tx:'#1F2B22',ac:'#3F7D58',env:'#CFDECD',flap:'#BBD0B8'}
+];
+let G=null;
+function openGiftMaker(seed){
+  closePlayerIfFull();
+  G=Object.assign({s:[],to:'',fr:'',m:'',th:0,d:''},seed||{});
+  if(!G.s.length&&Q[qi])G.s=[[Q[qi].id,Q[qi].t]];
+  drawGift()}
+function closePlayerIfFull(){if($('pl').classList.contains('full'))closePlayer()}
+function drawGift(){const T=THEMES[G.th];
+  const html=`<h3><b>음악</b> 선물 만들기</h3><p class="sub">곡을 고르고 마음을 적어 링크로 보내요</p>
+  <div class="fld"><label>보낼 곡 (최대 5곡)</label></div>
+  <div class="pick">${G.s.map((s,j)=>`<div class="pk"><div class="th" style="background-image:url(${th(s[0])})"></div><b>${esc(s[1])}</b><button class="x" onclick="G.s.splice(${j},1);keepGift()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>
+  ${G.s.length<5?`<div class="two" style="margin-bottom:6px"><div class="fld" style="margin:0;grid-column:1/3"><input id="gUrl" placeholder="유튜브 링크 붙여 넣기" inputmode="url"></div></div>
+  <div class="btns" style="margin:0 0 6px"><button class="btn sub2" onclick="pickFrom()">내 곡에서 고르기</button><button class="btn sub2" onclick="giftAddUrl()">링크로 추가</button></div>`:''}
+  <div style="height:14px"></div>
+  <div class="two"><div class="fld"><label>받는 분</label><input id="gTo" maxlength="20" placeholder="예: 엄마" value="${esc(G.to)}"></div>
+  <div class="fld"><label>보내는 사람</label><input id="gFr" maxlength="20" placeholder="예: 막내" value="${esc(G.fr)}"></div></div>
+  <div class="fld"><label>전하고 싶은 말</label><textarea id="gM" maxlength="300" placeholder="이 노래 들으면서 잠깐 쉬어요.">${esc(G.m)}</textarea></div>
+  <div class="fld"><label>카드 색</label></div>
+  <div class="themes">${THEMES.map((t,i)=>`<button class="${i===G.th?'on':''}" style="background:${t.bg};color:${t.ac}" onclick="syncGift();G.th=${i};keepGift()">${t.n}</button>`).join('')}</div>
+  <div class="fld"><label>열어 볼 수 있는 날 (선택 — 생일·기념일에 맞춰)</label><input id="gD" type="date" value="${G.d}" min="${new Date().toISOString().slice(0,10)}"></div>
+  <p class="hint">날짜를 정하면 그날 전까지는 봉투가 잠겨 「D-3」처럼 보여요</p>
+  <div class="btns"><button class="btn sub2" onclick="previewGift()">미리 보기</button><button class="btn" onclick="sendGift()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M21 3 3 10.5l7 3 3 7z"/><path d="m10 13.5 4.5-4.5"/></svg>보내기</button></div>`;
+  if($('sheet').classList.contains('on'))$('sheetBody').innerHTML=html;else sheet(html)}
+function syncGift(){if(!$('gTo'))return;G.to=$('gTo').value.trim();G.fr=$('gFr').value.trim();G.m=$('gM').value;G.d=$('gD').value}
+function keepGift(){syncGift();const y=$('sheet').scrollTop;drawGift();$('sheet').scrollTop=y}
+async function giftAddUrl(){const id=parseId($('gUrl').value);if(!id)return toast('유튜브 링크를 확인해 주세요');if(G.s.some(s=>s[0]===id))return toast('이미 고른 곡이에요');
+  const info=await lookup(id);G.s.push([id,info?info.t:'선물 음악']);keepGift()}
+function pickFrom(){syncGift();const pool=[];const seen={};
+  [...Q,...S.recent,...S.lists.flatMap(l=>l.tracks)].forEach(t=>{if(t&&!seen[t.id]){seen[t.id]=1;pool.push(t)}});
+  if(!pool.length)return toast('아직 들은 곡이 없어요. 링크로 추가해 주세요');
+  $('sheetBody').innerHTML=`<h3><b>곡</b> 고르기</h3><p class="sub">최근 들은 곡과 내 목록이에요</p><div class="pick">${pool.slice(0,40).map(t=>`<button class="pk" onclick="if(!G.s.some(s=>s[0]==='${t.id}')&&G.s.length<5)G.s.push(['${t.id}',decodeURIComponent('${encodeURIComponent(t.t).replace(/'/g,'%27')}')]);drawGift()"><div class="th" style="background-image:url(${th(t.id)})"></div><b>${esc(t.t)}</b></button>`).join('')}</div><button class="btn sub2" onclick="drawGift()">돌아가기</button>`;$('sheet').scrollTop=0}
+const b64e=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+function giftData(){syncGift();if(!G.s.length){toast('보낼 곡을 하나 이상 골라 주세요');return null}if(!G.m.trim()){toast('전하고 싶은 말을 적어 주세요');return null}
+  return{s:G.s,to:G.to,fr:G.fr,m:G.m.trim(),th:G.th,d:G.d}}
+const giftLink=g=>location.origin+location.pathname+'#g='+b64e(g);
+function previewGift(){const g=giftData();if(!g)return;closeSheet();setTimeout(()=>showGift(g,true),250)}
+async function sendGift(){const g=giftData();if(!g)return;const url=giftLink(g);
+  S.sent.unshift(Object.assign({at:new Date().toLocaleDateString('ko-KR'),url},g));save();
+  const text=`${g.to?g.to+'님, ':''}${g.fr||'누군가'}님이 음악 선물을 보냈어요 🎁`;
+  let done=false;if(navigator.share){try{await navigator.share({title:'음악 선물이 도착했어요',text,url});done=true}catch(e){if(e.name==='AbortError'){closeSheet();renderGift();return toast('선물함에 저장해 뒀어요')}}}
+  if(!done){try{await navigator.clipboard.writeText(text+'\n'+url);toast('링크를 복사했어요. 카톡에 붙여 넣어 보내세요')}catch(e){prompt('이 링크를 복사해 보내세요',url)}}
+  closeSheet();renderGift()}
+function sentMenu(i){const g=S.sent[i];sheet(`<h3><b>${esc(g.to||'받는 분')}</b>에게 보낸 선물</h3><p class="sub">${g.at} · ${g.s.length}곡</p>
+  <button class="mitem" onclick="closeSheet();setTimeout(()=>showGift(S.sent[${i}],true),250)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>받는 사람 화면으로 보기</button>
+  <button class="mitem" onclick="copyLink(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>링크 다시 복사</button>
+  <button class="mitem red" onclick="S.sent.splice(${i},1);save();closeSheet();renderGift()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/></svg>선물함에서 지우기</button>`)}
+async function copyLink(i){const g=S.sent[i];try{await navigator.clipboard.writeText(g.url||giftLink(g));toast('링크를 복사했어요')}catch(e){prompt('링크',g.url||giftLink(g))}closeSheet()}
+function openGot(i){showGift(S.got[i],false,true)}
+function giftCurrent(){const c=Q[qi];if(!c)return;openGiftMaker({s:[[c.id,c.t]]})}
+function giftList(i){const l=S.lists[i];closeSheet();setTimeout(()=>openGiftMaker({s:l.tracks.slice(0,5).map(t=>[t.id,t.t])}),300)}
+async function shareSong(){const c=Q[qi];if(!c)return;const url='https://youtu.be/'+c.id;if(navigator.share){try{await navigator.share({title:c.t,url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(e){}}}
+
+/* 받는 사람 화면 */
+let gvP=null;
+function showGift(g,preview,fromBox){
+  const T=THEMES[g.th]||THEMES[0],gv=$('gv');gv.style.background=preview?'#0E0F14':'#0E0F14';
+  const today=new Date().toISOString().slice(0,10);
+  const close=preview||fromBox?`<button class="icbtn" style="position:fixed;top:12px;right:12px;z-index:3;background:rgba(255,255,255,.08)" onclick="closeGift()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`:'';
+  if(g.d&&g.d>today&&!preview){const dd=Math.ceil((new Date(g.d)-new Date(today))/864e5);
+    gv.innerHTML=close+`<div class="gstage"><div class="wait"><div class="to">${esc(g.fr||'누군가')}님이 보낸 음악 선물</div><div class="dd">D-${dd}</div><p>${g.d.replace(/-/g,'. ')}에 열어 볼 수 있어요</p></div>${envHTML(T,false)}<div class="tap">봉투는 그날까지 잠겨 있어요</div></div>`;
+    gv.classList.add('on');return}
+  gv.innerHTML=close+`<div class="gstage" id="gs">
+    <div class="to">${preview?'미리 보기 · ':''}${esc(g.to?g.to+'님께':'당신에게')}</div>
+    <div class="hd"><b>${esc(g.fr||'누군가')}</b>님이<br>음악을 보냈어요</div>
+    ${envHTML(T,true)}
+    <div class="tap" id="tapTx">봉투를 눌러 열어 보세요</div>
+    <div class="card" id="gcard" style="display:none;background:${T.bg};color:${T.tx}">
+      <div class="cvid"><div id="gyt"></div></div>
+      <div class="cb"><div class="cto" style="color:${T.ac}">TO. ${esc(g.to||'당신')}</div>
+      <div class="cmsg">${esc(g.m)}</div><div class="cfr">— ${esc(g.fr||'')}</div>
+      ${g.s.length>1?`<div class="csongs">${g.s.map((s,j)=>`<button onclick="gvPlay(${j})" style="color:${T.tx}"><svg viewBox="0 0 24 24" fill="${T.ac}"><path d="M7 5.5v13l11-6.5z"/></svg>${esc(s[1])}</button>`).join('')}</div>`:''}</div>
+    </div>
+    <div class="gacts" id="gacts">
+      <button class="btn sub2" onclick="replyGift()">답장 음악 보내기</button>
+      <button class="btn" onclick="keepGot()">${preview?'닫기':'내 선물함에 담기'}</button>
+    </div></div>`;
+  gv.classList.add('on');document.body.style.overflow='hidden';gv._g=g;gv._pv=preview;
+  $('env').onclick=()=>openEnv(g,T)}
+function envHTML(T,live){return`<div class="envw" id="env">
+  <div class="back" style="background:${T.flap}"></div>
+  <div class="letter"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${T.ac}" stroke-width="1.4"><circle cx="8" cy="17" r="3"/><path d="M11 17V5l8 2v10"/><circle cx="16" cy="17" r="3"/></svg></div>
+  <div class="front" style="background:${T.env}"></div>
+  <div class="flap" style="background:${T.flap}"></div>
+  <div class="seal" style="background:${T.ac}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 20s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.7 12 20 12 20z"/></svg></div></div>`}
+function openEnv(g,T){const e=$('env');if(e.classList.contains('open'))return;e.classList.add('open');$('tapTx').style.opacity=0;
+  if(P&&P.pauseVideo&&playing)P.pauseVideo();
+  setTimeout(()=>{e.style.transition='all .5s';e.style.transform='scale(.6)';e.style.opacity=0;
+    setTimeout(()=>{e.style.display='none';$('tapTx').style.display='none';const c=$('gcard');c.style.display='block';requestAnimationFrame(()=>{c.classList.add('on');$('gacts').classList.add('on')});
+      gvP=null;if(window.YT&&YT.Player){gvP=new YT.Player('gyt',{width:'100%',height:'100%',videoId:g.s[0][0],playerVars:{playsinline:1,rel:0,autoplay:1},events:{onStateChange:ev=>{if(ev.data===0){const cur=gvP._i||0;if(cur<g.s.length-1)gvPlay(cur+1)}}}});gvP._i=0}
+      else $('gyt').outerHTML=`<iframe src="https://www.youtube.com/embed/${g.s[0][0]}?playsinline=1&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`},450)},1100)}
+function gvPlay(j){const g=$('gv')._g;if(gvP&&gvP.loadVideoById){gvP.loadVideoById(g.s[j][0]);gvP._i=j}}
+function closeGift(){const gv=$('gv');gv.classList.remove('on');gv.innerHTML='';gvP=null;document.body.style.overflow='';if(location.hash.startsWith('#g='))history.replaceState(null,'',location.pathname)}
+function keepGot(){const gv=$('gv'),g=gv._g;if(!gv._pv&&!S.got.some(x=>JSON.stringify(x.s)===JSON.stringify(g.s)&&x.m===g.m)){S.got.unshift(Object.assign({at:new Date().toLocaleDateString('ko-KR')},g));save();toast('선물함에 담았어요')}closeGift();go(gv._pv?'home':'gift')}
+function replyGift(){const g=$('gv')._g;closeGift();setTimeout(()=>openGiftMaker({to:g.fr||'',fr:g.to||'',th:g.th,s:[]}),200)}
+
+/* ───── 시작 ───── */
+icons();renderHome();
+(function(){const h=location.hash;if(h.startsWith('#g=')){try{showGift(b64d(h.slice(3)),false)}catch(e){toast('선물 링크가 올바르지 않아요')}}})();
+
+/* 당겨서 새로 고침 (제작 기간) */
+(function(){var y0=null,d=0,p=$('ptr');
+function blocked(){return $('pl').classList.contains('full')||$('sheet').classList.contains('on')||$('gv').classList.contains('on')}
+function start(y){if((window.scrollY||0)<=0&&!blocked())y0=y}
 function move(y){if(y0===null)return;d=Math.max(0,Math.min(120,y-y0));p.style.transition='none';p.style.transform='translate(-50%,'+(d*0.8-50)+'px) rotate('+d*3+'deg)'}
-function end(){if(y0===null)return;p.style.transition='';if(d>70){p.classList.add('spin');p.style.transform='translate(-50%,20px)';location.replace(location.pathname+'?t='+Date.now())}else{p.style.transform='translate(-50%,-50px)'}y0=null;d=0}
+function end(){if(y0===null)return;p.style.transition='';if(d>70){p.classList.add('spin');p.style.transform='translate(-50%,20px)';location.replace(location.pathname+'?t='+Date.now()+location.hash)}else{p.style.transform='translate(-50%,-50px)'}y0=null;d=0}
 addEventListener('touchstart',function(e){start(e.touches[0].clientY)},{passive:true});
 addEventListener('touchmove',function(e){move(e.touches[0].clientY)},{passive:true});
 addEventListener('touchend',end);
