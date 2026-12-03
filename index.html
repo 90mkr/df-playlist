@@ -263,6 +263,14 @@ img{display:block}
 .grp.full{grid-column:1/3;background:linear-gradient(140deg,#1E2350 0%,#4E3A8E 100%);border-color:transparent}
 .grp b{display:block;font-size:15px;font-weight:700;margin-bottom:3px}.grp span{font-size:11.5px;color:var(--tx3)}.grp.full span{color:rgba(255,255,255,.7)}
 .grp:disabled{opacity:.4}
+.eras{gap:10px}
+.era{position:relative;flex:0 0 148px;height:188px;border-radius:var(--r);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;overflow:hidden}
+.era strong{position:absolute;left:13px;top:12px;right:42px;font-size:34px;font-weight:900;letter-spacing:-.05em;line-height:.92;color:rgba(255,255,255,.95)}
+.era b{font-size:15px;font-weight:800;letter-spacing:-.03em}
+.era span{font-size:11px;opacity:.8;margin-top:2px}
+.era .ed{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16)}
+.era .ed svg{width:16px;height:16px}
+.era:active{transform:scale(.985)}
 /* 빈 상태·토스트 */
 .empty{text-align:center;padding:40px 10px;color:var(--tx3);font-size:13px}
 .empty svg{width:64px;height:64px;margin:0 auto 12px;opacity:.7}
@@ -339,6 +347,11 @@ img{display:block}
     <section class="sec">
       <div class="sh"><h3><b>상황별</b> 재생</h3></div>
       <div class="moods" id="moods"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sh"><h3><b>차트</b>·추억의 노래</h3></div>
+      <div class="row eras" id="eras"></div>
     </section>
 
     <section class="sec" id="recentSec" style="display:none">
@@ -461,6 +474,17 @@ const MOODS=[
   t:[['gT3EkJDgYJI','손님들이 좋아하는 카페 재즈','MONKEY BGM'],['Bl3At3Hlef8','카페 재즈 100분 연속재생','엘스의 하루음악']]},
  {k:'rain',n:'비 오는 날',d:'창가에 앉아서',g:'linear-gradient(140deg,#2C3E7A 0%,#5B8FC9 100%)',
   t:[['XcWGMS647zk','비 오는 날 틀어 두기 좋은 팝송','Soul Cafe'],['e5FYnMwQDoc','비 오는 날 카페 팝','Soul Cafe'],['7_TdCIwypNM','비 내리는 카페거리 감성 팝','Soul Cafe']]}
+,
+ {k:'new26',sec:'era',big:'2026',n:'2026 최신 음악',d:'요즘 인기 차트',g:'linear-gradient(150deg,#FF5E7E 0%,#7B5CFF 100%)',
+  t:[['pl:PLC1kwcNjfreDaYYo6-yOsiH2QrCZx0ysP','요즘 유행하는 노래 2026 (재생목록)','SummerFM'],['rltd-8PbgD4','멜론 실시간 인기차트 11월 4주차','차트둥이'],['slNzYgDy6uc','최신 발라드 인기차트 11월','낭스월드']]},
+ {k:'bb',sec:'era',big:'HOT<br>100',n:'빌보드 차트',d:'이번 주 팝 100곡',g:'linear-gradient(150deg,#111827 0%,#C81E3A 100%)',
+  t:[['pl:PLUMJYOoO2JQ8UVF6Pv2x0UcN0T3i9qPBw','빌보드 HOT 100 2026 (100곡 재생목록)','MEDLEY. FOREVER'],['-ZE-K001lCQ','빌보드 HOT 100 이번 주','Top Music Hits'],['pl:PL90eBJ-2K4atcyCoaCObLr05fobSlDz6u','빌보드 HOT 100 (재생목록)','Kmlo Montoya']]},
+ {k:'s7080',sec:'era',big:'7080',n:'7080 음악',d:'통기타·그룹사운드',g:'linear-gradient(150deg,#A0522D 0%,#E3A857 100%)',
+  t:[['2a6O3TD4EpQ','7080 그룹사운드 노래 모음','KBS Media Music +'],['pl:PLofZtwJ9J6yERsMKbqEe-u7En6CEFhKiH','7080 좋은노래 40곡 (재생목록)','KT - 8090 추억의 노래'],['pl:PLpglHObtPLB7jDXzwzdeJkZmLyXSvvIZm','7080 100곡 모음 (재생목록)','Memory Pop Songs']]},
+ {k:'b90',sec:'era',big:'90s',n:'90년대 발라드',d:'그 시절 명곡',g:'linear-gradient(150deg,#1E3A8A 0%,#38BDF8 100%)',
+  t:[['Tspqpq4bqEw','1990년대 감성 발라드 명곡','감성네비'],['K0a6b8ADNWQ','세기말 감성 90년대 발라드 30곡','감성네비'],['QKYHGN2M1Z4','90년대 발라드 명곡','OGAM Entertainment'],['pl:PLkOhmEqBvn4RLkq74He88S71KC-1c1jFj','90년대 락발라드 4시간 (재생목록)','버블디아']]},
+ {k:'b00',sec:'era',big:'2000s',n:'2000년대 발라드',d:'싸이월드 감성',g:'linear-gradient(150deg,#4C1D95 0%,#EC4899 100%)',
+  t:[['6xLynLeJ8Xc','2000년대 발라드 명곡 모음','감성네비'],['F4KgJ-tyb1o','추억의 발라드 2000년대 감성 명곡','OGAM Entertainment'],['h_KpnEnFZvs','2000년대 초반 락발라드 명곡 (KBS)','Again 가요톱10']]}
 ];
 /* 상황별 그림 (가는 선) */
 const ART={
@@ -479,7 +503,9 @@ const K='playlist_v1';
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 S=Object.assign({lists:[],recent:[],sent:[],got:[],moods:{}},S||{});
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-const th=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const PLTH="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2f5e"/><stop offset="1" stop-color="#5a3f8e"/></linearGradient></defs><rect width="320" height="180" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M110 62h70M110 90h70M110 118h40"/><circle cx="196" cy="118" r="13"/><path d="M209 118V62l18 6"/></g></svg>').replace(/\(/g,'%28').replace(/\)/g,'%29');
+const th=id=>String(id).startsWith('pl:')?PLTH:`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const hq=id=>String(id).startsWith('pl:')?PLTH:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -505,18 +531,19 @@ function renderHome(){
     <button class="go" onclick="newList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>새 재생목록</button></div>`}
   else{const ord=L.map((_,i)=>i),pi=L.findIndex(l=>l.id===S.pin);if(pi>0){ord.splice(pi,1);ord.unshift(pi)}
     const fi=ord[0],f=L[fi],c0=f.tracks[0],pinned=pi>=0&&fi===pi;
-    h=`<div class="myhero" onclick="${f.tracks.length?`playList(${fi},0)`:`openList(${fi})`}"><div class="ph1" style="${c0?`background-image:url(https://i.ytimg.com/vi/${c0.id}/hqdefault.jpg)`:''}"></div><div class="sh1"></div>
+    h=`<div class="myhero" onclick="${f.tracks.length?`playList(${fi},0)`:`openList(${fi})`}"><div class="ph1" style="${c0?`background-image:url(${hq(c0.id)})`:''}"></div><div class="sh1"></div>
       <button class="ed2" onclick="event.stopPropagation();openList(${fi})" aria-label="목록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h10M4 12h10M4 17h6"/><path d="m15.5 17.5 1.8 1.8 3.7-4.3"/></svg></button>
       <div class="in"><div class="tx"><em style="${pinned?'letter-spacing:0':''}">${pinned?'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:4px"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg>맨 위 고정':'MY LIST'}</em><h2>${esc(f.name)}</h2><p>${f.tracks.length}곡${c0?' · '+esc(c0.t):''}</p></div>${f.tracks.length?`<span class="pb">${IC_PL}</span>`:''}</div></div>`;
     const rest=ord.slice(1,4);
     h+=`<div class="mygrid">`+rest.map(i=>{const l=L[i],c=l.tracks.slice(0,4);
-      const cv=c.length>=4?c.map(t=>`<i style="background-image:url(${th(t.id)})"></i>`).join(''):c.length?`<i style="background-image:url(https://i.ytimg.com/vi/${c[0].id}/hqdefault.jpg)"></i>`:''||`<svg viewBox="0 0 24 24" fill="none" stroke="#6E7180" stroke-width="1.3" style="grid-column:1/3;grid-row:1/3;width:28px;height:28px;margin:auto"><circle cx="9" cy="17" r="3"/><path d="M12 17V5l7 2"/></svg>`;
+      const cv=c.length>=4?c.map(t=>`<i style="background-image:url(${th(t.id)})"></i>`).join(''):c.length?`<i style="background-image:url(${hq(c[0].id)})"></i>`:''||`<svg viewBox="0 0 24 24" fill="none" stroke="#6E7180" stroke-width="1.3" style="grid-column:1/3;grid-row:1/3;width:28px;height:28px;margin:auto"><circle cx="9" cy="17" r="3"/><path d="M12 17V5l7 2"/></svg>`;
       return`<div class="mycard" onclick="openList(${i})"><div class="cv ${c.length&&c.length<4?'one':''}">${cv}${l.tracks.length?`<button class="pl2" onclick="event.stopPropagation();playList(${i},0)" aria-label="재생">${IC_PL}</button>`:''}</div><b>${esc(l.name)}</b><span>${l.tracks.length}곡</span></div>`}).join('')
       +`<div class="mycard new" onclick="newList()"><div class="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 5v14M5 12h14"/></svg>새 목록</div></div>`
       +(L.length>4?`<div class="mycard new" onclick="go('lists')"><div class="cv">전체 ${L.length}개 보기</div></div>`:'')+`</div>`}
   $('homeTop').innerHTML=h;
   const k='';
-  $('moods').innerHTML=MOODS.map(x=>{const mc=moodCfg(x.k).mine.length;return`<div class="mood" role="button" onclick="playMood('${x.k}',0)"><div class="bg" style="background:${x.g}"></div>${ART[x.k].replace('<svg','<svg class="mi"')}<b>${x.n}${x.k===k?'<i class="now">추천</i>':''}</b><span>${x.d}</span>${mc?`<i class="mine" style="font-style:normal">내 곡 ${mc}</i>`:''}<button class="ed" onclick="event.stopPropagation();editMood('${x.k}')" aria-label="${x.n} 목록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h10M4 12h10M4 17h6"/><path d="m15.5 17.5 1.8 1.8 3.7-4.3"/></svg></button></div>`}).join('');
+  $('eras').innerHTML=MOODS.filter(x=>x.sec==='era').map(x=>{const mc=moodCfg(x.k).mine.length;return`<div class="era" role="button" onclick="playMood('${x.k}',0)" style="background:${x.g}"><strong>${x.big}</strong><b>${x.n}</b><span>${x.d}${mc?' · 내 곡 '+mc:''}</span><button class="ed" onclick="event.stopPropagation();editMood('${x.k}')" aria-label="${x.n} 목록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h10M4 12h10M4 17h6"/><path d="m15.5 17.5 1.8 1.8 3.7-4.3"/></svg></button></div>`}).join('');
+  $('moods').innerHTML=MOODS.filter(x=>x.sec!=='era').map(x=>{const mc=moodCfg(x.k).mine.length;return`<div class="mood" role="button" onclick="playMood('${x.k}',0)"><div class="bg" style="background:${x.g}"></div>${ART[x.k].replace('<svg','<svg class="mi"')}<b>${x.n}${x.k===k?'<i class="now">추천</i>':''}</b><span>${x.d}</span>${mc?`<i class="mine" style="font-style:normal">내 곡 ${mc}</i>`:''}<button class="ed" onclick="event.stopPropagation();editMood('${x.k}')" aria-label="${x.n} 목록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h10M4 12h10M4 17h6"/><path d="m15.5 17.5 1.8 1.8 3.7-4.3"/></svg></button></div>`}).join('');
   // 최근
   $('recentSec').style.display=S.recent.length?'':'none';
   $('recent').innerHTML=S.recent.slice(0,12).map((r,i)=>`<button class="tk" onclick="playRecent(${i})"><div class="th" style="background-image:url(${th(r.id)})"></div><b>${esc(r.t)}</b><span>${esc(r.a||'')}</span></button>`).join('');
@@ -550,12 +577,17 @@ let P=null,ready=false,Q=[],qi=0,src='',pend=null,playing=false,sleepAt=0,sleepT
 window.onYouTubeIframeAPIReady=function(){
   P=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3},
     events:{onReady:()=>{ready=true;if(pend){load(pend);pend=null}},
-      onStateChange:e=>{playing=e.data===1;icons();if(e.data===0)next(true);
-        if(e.data===1){const d=P.getVideoData&&P.getVideoData();const c=Q[qi];if(c&&d&&d.title&&c.auto){c.t=d.title;c.a=d.author;c.auto=0;fixTitle(c);meta()}}},
-      onError:e=>{toast('이 영상은 여기서 재생할 수 없어 다음 곡으로 넘어가요');setTimeout(()=>next(true),900)}}});
+      onStateChange:e=>{playing=e.data===1;icons();if(e.data===0){if(inPLmore())return;next(true)}
+        if(e.data===1){const d=P.getVideoData&&P.getVideoData();const c=Q[qi];
+          if(isPL()&&d&&d.title){const pl=P.getPlaylist()||[],pi=P.getPlaylistIndex();$('fT').textContent=d.title;$('mT').textContent=d.title;$('fC').textContent=`${c.t} · ${pi+1}/${pl.length||'?'}`;$('mS').textContent=c.t}
+          else if(c&&d&&d.title&&c.auto){c.t=d.title;c.a=d.author;c.auto=0;fixTitle(c);meta()}}},
+      onError:e=>{toast('이 영상은 여기서 재생할 수 없어 다음 곡으로 넘어가요');setTimeout(()=>{if(inPLmore())P.nextVideo();else next(true)},900)}}});
 };
 (function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('유튜브에 연결할 수 없어요');document.head.appendChild(s)})();
-function load(id){if(!ready||!P||!P.loadVideoById){pend=id;return}P.loadVideoById(id)}
+function load(id){if(!ready||!P||!P.loadVideoById){pend=id;return}if(String(id).startsWith('pl:'))P.loadPlaylist({list:id.slice(3),listType:'playlist',index:0});else P.loadVideoById(id)}
+const isPL=()=>!!(Q[qi]&&String(Q[qi].id).startsWith('pl:'));
+function inPLmore(){try{return isPL()&&P.getPlaylist&&P.getPlaylist()&&P.getPlaylistIndex()<P.getPlaylist().length-1}catch(e){return false}}
+function curVideo(){const c=Q[qi];if(!c)return null;if(isPL()){try{const d=P.getVideoData();if(d&&d.video_id)return{id:d.video_id,t:d.title,a:d.author}}catch(e){}return null}return c}
 function setQueue(list,i,name){Q=list.map(x=>({id:x.id,t:x.t,a:x.a,auto:x.auto}));qi=i;src=name;start()}
 function start(){const c=Q[qi];if(!c)return;load(c.id);addRecent(c);meta();
   const pl=$('pl');if(pl.classList.contains('off')){pl.className='mini'}}
@@ -567,8 +599,8 @@ function meta(){const c=Q[qi]||{};$('mT').textContent=c.t||'';$('mS').textConten
 const IC_PLAY='<path d="M7 5.5v13l11-6.5z"/>',IC_PAUSE='<rect x="6.5" y="5" width="3.8" height="14" rx="1"/><rect x="13.7" y="5" width="3.8" height="14" rx="1"/>';
 function icons(){$('mIc').innerHTML=$('fIc').innerHTML=playing?IC_PAUSE:IC_PLAY}
 function toggle(){if(!P||!P.getPlayerState)return;playing?P.pauseVideo():P.playVideo()}
-function next(auto){if(!Q.length)return;if(qi<Q.length-1){qi++;start()}else if(auto){qi=0;start()}else toast('마지막 곡이에요')}
-function prev(){if(!Q.length)return;if(P&&P.getCurrentTime&&P.getCurrentTime()>5){P.seekTo(0,true);return}if(qi>0){qi--;start()}}
+function next(auto){if(!Q.length)return;if(!auto&&inPLmore()){P.nextVideo();return}if(qi<Q.length-1){qi++;start()}else if(auto){qi=0;start()}else toast('마지막 곡이에요')}
+function prev(){if(!Q.length)return;if(P&&P.getCurrentTime&&P.getCurrentTime()>5){P.seekTo(0,true);return}if(isPL()&&P.getPlaylistIndex&&P.getPlaylistIndex()>0){P.previousVideo();return}if(qi>0){qi--;start()}}
 /* 뒤로 가기 버튼으로 창 닫기 */
 let popPending=0,pushQ=[];
 function pushH(o){if(popPending)pushQ.push(o);else history.pushState(o,'')}
@@ -746,7 +778,7 @@ let G=null;
 function openGiftMaker(seed){
   closePlayerIfFull();
   G=Object.assign({s:[],to:'',fr:'',m:'',th:0,d:''},seed||{});
-  if(!G.s.length&&Q[qi])G.s=[[Q[qi].id,Q[qi].t]];
+  if(!G.s.length){const cv=curVideo();if(cv)G.s=[[cv.id,cv.t]]}
   drawGift()}
 function closePlayerIfFull(){if($('pl').classList.contains('full'))closePlayer()}
 function drawGift(){const T=THEMES[G.th];
@@ -771,7 +803,7 @@ function keepGift(){syncGift();const y=$('sheet').scrollTop;drawGift();$('sheet'
 async function giftAddUrl(){const v=$('gUrl').value.trim(),id=parseId(v);if(!id){if(v){syncGift();return openSearch('gift',v)}return toast('유튜브 링크를 확인해 주세요')}if(G.s.some(s=>s[0]===id))return toast('이미 고른 곡이에요');
   const info=await lookup(id);G.s.push([id,info?info.t:'선물 음악']);keepGift()}
 function pickFrom(){syncGift();const pool=[];const seen={};
-  [...Q,...S.recent,...S.lists.flatMap(l=>l.tracks)].forEach(t=>{if(t&&!seen[t.id]){seen[t.id]=1;pool.push(t)}});
+  [...Q,...S.recent,...S.lists.flatMap(l=>l.tracks)].forEach(t=>{if(t&&!String(t.id).startsWith('pl:')&&!seen[t.id]){seen[t.id]=1;pool.push(t)}});
   if(!pool.length)return toast('아직 들은 곡이 없어요. 링크로 추가해 주세요');
   $('sheetBody').innerHTML=`<h3><b>곡</b> 고르기</h3><p class="sub">최근 들은 곡과 내 목록이에요</p><div class="pick">${pool.slice(0,40).map(t=>`<button class="pk" onclick="if(!G.s.some(s=>s[0]==='${t.id}')&&G.s.length<5)G.s.push(['${t.id}',decodeURIComponent('${encodeURIComponent(t.t).replace(/'/g,'%27')}')]);drawGift()"><div class="th" style="background-image:url(${th(t.id)})"></div><b>${esc(t.t)}</b></button>`).join('')}</div><button class="btn sub2" onclick="drawGift()">돌아가기</button>`;$('sheet').scrollTop=0}
 const b64e=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -792,9 +824,9 @@ function sentMenu(i){const g=S.sent[i];sheet(`<h3><b>${esc(g.to||'받는 분')}<
   <button class="mitem red" onclick="S.sent.splice(${i},1);save();closeSheet();renderGift()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/></svg>선물함에서 지우기</button>`)}
 async function copyLink(i){const g=S.sent[i];try{await navigator.clipboard.writeText(g.url||giftLink(g));toast('링크를 복사했어요')}catch(e){prompt('링크',g.url||giftLink(g))}closeSheet()}
 function openGot(i){showGift(S.got[i],false,true)}
-function giftCurrent(){const c=Q[qi];if(!c)return;openGiftMaker({s:[[c.id,c.t]]})}
+function giftCurrent(){const c=curVideo();if(!c)return toast('곡이 재생된 뒤에 선물할 수 있어요');openGiftMaker({s:[[c.id,c.t]]})}
 function giftList(i){const l=S.lists[i];closeSheet();setTimeout(()=>openGiftMaker({s:l.tracks.slice(0,5).map(t=>[t.id,t.t])}),300)}
-async function shareSong(){const c=Q[qi];if(!c)return;const url='https://youtu.be/'+c.id;if(navigator.share){try{await navigator.share({title:c.t,url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(e){}}}
+async function shareSong(){const c=curVideo();if(!c)return;const url='https://youtu.be/'+c.id;if(navigator.share){try{await navigator.share({title:c.t,url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(e){}}}
 
 /* 받는 사람 화면 */
 let gvP=null;
