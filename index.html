@@ -292,6 +292,7 @@ img{display:block}
 #gv{position:fixed;inset:0;z-index:100;display:none;overflow-y:auto;background:#0E0F14}
 #gv.on{display:block}
 .gstage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px}
+.gi{position:relative}.gi .op{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid rgba(255,255,255,.14);color:#8A8C98;white-space:nowrap}.gi .op.on{color:#fff;border-color:#4C7DFF;background:rgba(76,125,255,.16)}.gi .tt{padding-right:74px}
 .gstage .to{display:block;width:100%;max-width:340px;font-size:13px;line-height:1.45;color:#C9CAD3;margin:0 0 10px;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 .gstage .hd{display:block;width:100%;max-width:340px;color:#fff;font-size:24px;font-weight:300;letter-spacing:-.035em;text-align:center;margin:0 0 46px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}.gstage .hd b{font-weight:800}.gstage .hd span{display:block}
 .envw{position:relative;width:280px;height:190px;cursor:pointer;perspective:900px}
@@ -561,8 +562,11 @@ function renderLists(){
   $('allLists').innerHTML=(S.lists.length?`<p class="hint" style="margin:0 0 10px">오른쪽 점 여섯 개를 잡고 끌면 순서가 바뀌어요. 홈에도 이 순서대로 나와요.</p><div id="lsort" class="lists">${listsHTML(S.lists)}</div>`:`<div class="empty"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="10" y="14" width="34" height="38" rx="3"/><path d="M17 24h20M17 31h20M17 38h12"/><circle cx="46" cy="44" r="6" fill="rgba(255,255,255,.06)"/><path d="M52 44V28l5 2"/></svg>아직 만든 목록이 없어요</div>`)+`<button class="add" onclick="newList()" style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>새 재생목록 만들기</button>`;
   if($('lsort'))sortable($('lsort'),'.li',(a,b)=>{const x=S.lists.splice(a,1)[0];S.lists.splice(b,0,x);save();renderHome();renderLists()});
 }
-function renderGift(){
-  const it=(g,i,kind)=>{const T=THEMES[g.th]||THEMES[0];return`<button class="gi" onclick="${kind==='s'?`sentMenu(${i})`:`openGot(${i})`}"><div class="sw" style="background:${T.bg};color:${T.ac}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></div><div class="tt"><b>${kind==='s'?esc(g.to?(/(에게|께)$/.test(g.to.trim())?g.to.trim():g.to.trim()+'에게'):'받는 분에게'):esc(g.fr||'누군가')+'에게서'}</b><span>${esc(g.s[0][1])}${g.s.length>1?` 외 ${g.s.length-1}곡`:''} · ${g.at||''}</span></div></button>`};
+let opChk=0;
+async function checkOpened(){if(Date.now()-opChk<15000)return;opChk=Date.now();const todo=S.sent.filter(g=>g.sid&&!g.op).slice(0,15);if(!todo.length)return;let ch=false;
+  await Promise.all(todo.map(async g=>{try{const d=await fsGet(g.sid);if(d.op){g.op=d.op;ch=true}}catch(e){}}));if(ch){save();if($('v-gift').classList.contains('on'))renderGift()}}
+function renderGift(){setTimeout(checkOpened,50);
+  const it=(g,i,kind)=>{const T=THEMES[g.th]||THEMES[0];return`<button class="gi" onclick="${kind==='s'?`sentMenu(${i})`:`openGot(${i})`}"><div class="sw" style="background:${T.bg};color:${T.ac}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></div><div class="tt"><b>${kind==='s'?esc(g.to?(/(에게|께)$/.test(g.to.trim())?g.to.trim():g.to.trim()+'에게'):'받는 분에게'):esc(g.fr||'누군가')+'에게서'}</b><span>${esc(g.s[0][1])}${g.s.length>1?` 외 ${g.s.length-1}곡`:''} · ${g.at||''}</span></div>${kind==='s'&&g.sid?`<em class="op${g.op?' on':''}">${g.op?'열어 봄':'안 열어 봄'}</em>`:''}</button>`};
   $('sentList').innerHTML=S.sent.length?S.sent.map((g,i)=>it(g,i,'s')).join(''):'<div class="empty" style="padding:16px">아직 보낸 선물이 없어요</div>';
   $('gotList').innerHTML=S.got.length?S.got.map((g,i)=>it(g,i,'g')).join(''):'<div class="empty" style="padding:16px">받은 선물은 링크를 열면 여기 모여요</div>';
 }
@@ -826,7 +830,17 @@ async function giftDecode(c){if(c[0]!=='z'&&c[0]!=='j')return b64d(c);const b=bu
 function shorten(url){return new Promise(res=>{const cb='isgd'+Date.now();const sc=document.createElement('script');const done=v=>{delete window[cb];sc.remove();res(v)};
   const t=setTimeout(()=>done(url),3500);window[cb]=d=>{clearTimeout(t);done(d&&d.shorturl?d.shorturl:url)};sc.onerror=()=>{clearTimeout(t);done(url)};
   sc.src='https://is.gd/create.php?format=json&callback='+cb+'&url='+encodeURIComponent(url);document.head.appendChild(sc)})}
-async function giftLinkAsync(g){const long=location.origin+location.pathname+'#g='+await giftCode(g);return await shorten(long)}
+/* 파이어베이스 선물 보관: 짧은 우리 주소 + 열어 봤는지 확인 */
+const FS_PROJECT='df-playlist';
+const FS=`https://firestore.googleapis.com/v1/projects/${FS_PROJECT}/databases/(default)/documents/gifts`;
+const rid=n=>{const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint8Array(n));return[...r].map(x=>a[x%a.length]).join('')};
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x(new Error('timeout')),ms))]);
+async function fsSave(code){for(let k=0;k<3;k++){const id=rid(7);
+  const r=await tmo(fetch(`${FS}?documentId=${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{c:{stringValue:code},at:{timestampValue:new Date().toISOString()}}})}),5000);
+  if(r.ok)return id;if(r.status!==409)throw new Error('fs '+r.status)}throw new Error('fs id')}
+async function fsGet(id){const r=await tmo(fetch(`${FS}/${id}`),6000);if(!r.ok)throw new Error('fs '+r.status);const j=await r.json();return{c:j.fields.c.stringValue,op:j.fields.op?j.fields.op.timestampValue:''}}
+function fsOpened(id){fetch(`${FS}/${id}?updateMask.fieldPaths=op&currentDocument.exists=true`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{op:{timestampValue:new Date().toISOString()}}})}).catch(()=>{})}
+async function giftLinkAsync(g){try{const id=await fsSave(await giftCode(g));g.sid=id;return location.origin+location.pathname+'#s='+id}catch(e){}const long=location.origin+location.pathname+'#g='+await giftCode(g);return await shorten(long)}
 const giftLink=g=>location.origin+location.pathname+'#g='+b64e(g);
 function previewGift(){const g=giftData();if(!g)return;closeSheet();setTimeout(()=>showGift(g,true),250)}
 async function sendGift(){const g=giftData();if(!g)return;toast('링크를 만드는 중이에요');const url=await giftLinkAsync(g);
@@ -891,7 +905,7 @@ function openEnv(g,T){const e=$('env');if(e.classList.contains('open'))return;e.
       gvP=null;if(window.YT&&YT.Player){gvP=new YT.Player('gyt',{width:'100%',height:'100%',videoId:g.s[0][0],playerVars:{playsinline:1,rel:0,autoplay:1},events:{onStateChange:ev=>{if(ev.data===0){const cur=gvP._i||0;if(cur<g.s.length-1)gvPlay(cur+1)}}}});gvP._i=0}
       else $('gyt').outerHTML=`<iframe src="https://www.youtube.com/embed/${g.s[0][0]}?playsinline=1&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`},450)},1100)}
 function gvPlay(j){const g=$('gv')._g;if(gvP&&gvP.loadVideoById){gvP.loadVideoById(g.s[j][0]);gvP._i=j}}
-function closeGift(){const gv=$('gv');gv.classList.remove('on');gv.innerHTML='';gvP=null;document.body.style.overflow='';if(location.hash.startsWith('#g='))history.replaceState(null,'',location.pathname)}
+function closeGift(){const gv=$('gv');gv.classList.remove('on');gv.innerHTML='';gvP=null;document.body.style.overflow='';if(/^#[gs]=/.test(location.hash))history.replaceState(null,'',location.pathname)}
 function keepGot(){const gv=$('gv'),g=gv._g;if(!gv._pv&&!S.got.some(x=>JSON.stringify(x.s)===JSON.stringify(g.s)&&x.m===g.m)){S.got.unshift(Object.assign({at:new Date().toLocaleDateString('ko-KR')},g));save();toast('선물함에 담았어요')}closeGift();go(gv._pv?'home':'gift')}
 function replyGift(){const g=$('gv')._g;closeGift();setTimeout(()=>openGiftMaker({to:g.fr||'',fr:g.to||'',th:g.th,s:[]}),200)}
 
@@ -930,7 +944,7 @@ async function moveLink(){const d=bkData();delete d.sent;delete d.got;const url=
 
 /* ───── 시작 ───── */
 icons();renderHome();renderBkLine();
-(function(){const h=location.hash;if(h.startsWith('#r=')){try{const d=b64d(h.slice(3));if(d.app!=='play_list')throw 0;setTimeout(()=>askRestore(d,'옮겨 온 링크'),300)}catch(e){toast('옮기기 링크가 올바르지 않아요')}}if(h.startsWith('#g=')){giftDecode(h.slice(3)).then(g=>showGift(g,false)).catch(()=>toast('선물 링크가 올바르지 않아요'))}})();
+(function(){const h=location.hash;if(h.startsWith('#r=')){try{const d=b64d(h.slice(3));if(d.app!=='play_list')throw 0;setTimeout(()=>askRestore(d,'옮겨 온 링크'),300)}catch(e){toast('옮기기 링크가 올바르지 않아요')}}if(h.startsWith('#s=')){const id=h.slice(3);fsGet(id).then(d=>giftDecode(d.c)).then(g=>{if(!S.sent.some(x=>x.sid===id))fsOpened(id);showGift(g,false)}).catch(()=>toast('선물을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요'))}if(h.startsWith('#g=')){giftDecode(h.slice(3)).then(g=>showGift(g,false)).catch(()=>toast('선물 링크가 올바르지 않아요'))}})();
 
 /* 당겨서 새로 고침 (제작 기간) */
 (function(){var y0=null,d=0,p=$('ptr');
