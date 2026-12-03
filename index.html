@@ -79,7 +79,7 @@ img{display:block}
 .ck .tt b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck:not(.on) .tt b{color:var(--tx3)}
 .ck .tt span{font-size:11px;color:var(--tx3)}
-.ck .need{font-size:11px;font-weight:600;color:#FFB86B;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,184,107,.4);flex:none}
+.ck .need,.pk .need{font-size:11px;font-weight:600;color:#FFB86B;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,184,107,.4);flex:none}
 .ck .x{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--tx3);flex:none}
 .ck .x svg{width:15px;height:15px}
 .lk{padding:4px 0 12px 33px;border-bottom:1px solid var(--line)}
@@ -426,6 +426,8 @@ const ART={
 };
 
 /* ───── 저장 ───── */
+/* 유튜브 검색 사용 권한(키) — 구글 클라우드에서 만든 키를 여기에 넣습니다. 비어 있으면 유튜브 검색 창을 대신 엽니다. */
+const YT_KEY='';
 const K='playlist_v1';
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 S=Object.assign({lists:[],recent:[],sent:[],got:[],moods:{}},S||{});
@@ -541,11 +543,11 @@ function editMood(k,keep){const m=MOODS.find(x=>x.k===k),c=moodCfg(k),a=moodAll(
       <div class="tt" onclick="${x.id?`toggleCk('${k}','${encodeURIComponent(key)}')`:`lkOpen=${j};editMood('${k}',1)`}"><b>${esc(x.t)}</b><span>${esc(x.a||(mine?'내가 적은 곡':''))}</span></div>
       ${!x.id?`<button class="need" onclick="lkOpen=${j};editMood('${k}',1)">링크 연결</button>`:''}
       ${mine?`<button class="x" onclick="delMood('${k}',${j})" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`:''}
-    </div>${mine&&lkOpen===j&&!x.id?`<div class="lk"><div class="row2"><input id="lkUrl" placeholder="유튜브 링크 붙여 넣기" inputmode="url"><button onclick="linkMood('${k}',${j})">연결</button></div><div class="row2" style="margin-top:6px"><button class="sr" onclick="ytSearch(decodeURIComponent('${encodeURIComponent(x.t).replace(/'/g,'%27')}'))">「${esc(x.t)}」 유튜브에서 찾기</button></div></div>`:''}`};
+    </div>${mine&&lkOpen===j&&!x.id?`<div class="lk"><div class="row2"><input id="lkUrl" placeholder="유튜브 링크 붙여 넣기" inputmode="url"><button onclick="linkMood('${k}',${j})">연결</button></div><div class="row2" style="margin-top:6px"><button class="sr" onclick="openSearch('link:${k}:${j}',decodeURIComponent('${encodeURIComponent(x.t).replace(/'/g,'%27')}'))">「${esc(x.t)}」 검색해서 연결</button></div></div>`:''}`};
   sheet(`<h3><b>${m.n}</b> 목록</h3><p class="sub">체크한 곡만 재생해요 · 지금 ${n}곡</p>
   <div class="fld"><label>듣고 싶은 곡 적기</label><input id="mdIn" maxlength="120" placeholder="노래 제목이나 유튜브 링크" onkeydown="if(event.key==='Enter')addMoodSong('${k}')"></div>
-  <button class="btn sub2" onclick="addMoodSong('${k}')" style="margin-bottom:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>목록에 적기</button>
-  <p class="hint" style="margin:8px 0 0">제목만 적어 두면 나중에 「링크 연결」로 유튜브 곡을 붙일 수 있어요. 링크가 붙은 곡만 재생돼요.</p>
+  <div class="btns" style="margin:0 0 6px"><button class="btn sub2" onclick="openSearch('mood:${k}',$('mdIn').value)">${SRCH}곡 검색</button><button class="btn sub2" onclick="addMoodSong('${k}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>목록에 적기</button></div>
+  <p class="hint" style="margin:8px 0 0">「곡 검색」으로 찾아 바로 담거나, 제목만 적어 두고 나중에 「링크 연결」을 해도 돼요. 링크가 붙은 곡만 재생돼요.</p>
   <div class="cks">
     <div class="ckh"><span>내가 적은 곡 ${c.mine.length}</span></div>
     ${c.mine.length?c.mine.map((x,j)=>row(x,j,1)).join(''):'<div class="empty" style="padding:14px 0;text-align:left">아직 적은 곡이 없어요</div>'}
@@ -571,6 +573,43 @@ function playRecent(i){setQueue(S.recent,i,'최근 들은 곡');openPlayer()}
 function addRecent(c){S.recent=[{id:c.id,t:c.t,a:c.a}].concat(S.recent.filter(r=>r.id!==c.id)).slice(0,20);save();if($('v-home').classList.contains('on'))renderHome()}
 function fixTitle(c){[S.recent,...S.lists.map(l=>l.tracks),...Object.values(S.moods||{}).map(m=>m.mine)].forEach(arr=>arr.forEach(t=>{if(t.id===c.id&&t.auto){t.t=c.t;t.a=c.a;t.auto=0}}));save()}
 
+/* ───── 곡 검색 ───── */
+const SRCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>';
+let SC='',SR=[];
+const unent=t=>{const e=document.createElement('textarea');e.innerHTML=t;return e.value};
+function openSearch(ctx,q){SC=ctx;q=(q||'').trim();if(parseId(q))q='';
+  sheet(`<h3><b>곡</b> 검색</h3><p class="sub">노래 제목이나 가수 이름으로 찾아요</p>
+  <div class="lk" style="padding:0;border:0;margin-bottom:12px"><div class="row2"><input id="sq" value="${esc(q)}" placeholder="예: 아이유 밤편지" enterkeyhint="search" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">검색</button></div></div>
+  <div class="pick" id="sr"></div>
+  <button class="btn sub2" onclick="searchBack()">돌아가기</button>`,1);
+  $('sheet').scrollTop=0;if(q)doSearch();else setTimeout(()=>$('sq').focus(),80)}
+async function doSearch(){const q=$('sq').value.trim();if(!q)return toast('찾을 곡을 적어 주세요');$('sq').blur();
+  if(!YT_KEY){ytSearch(q);return toast('유튜브에서 찾은 뒤 링크를 붙여 넣어 주세요')}
+  const box=$('sr');box.innerHTML='<div class="empty" style="padding:20px">찾는 중…</div>';
+  const ck='sq:'+q.toLowerCase();let items=null;
+  try{const c=JSON.parse(sessionStorage.getItem(ck)||'null');if(c)items=c}catch(e){}
+  if(!items){try{const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=15&regionCode=KR&relevanceLanguage=ko&q='+encodeURIComponent(q)+'&key='+YT_KEY);
+      const j=await r.json();if(!r.ok){const why=(j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||'';
+        box.innerHTML=`<div class="empty" style="padding:20px">${why==='quotaExceeded'?'오늘 검색 한도를 다 썼어요. 내일 다시 쓸 수 있어요.':'검색이 잠시 안 돼요.'}<br>유튜브에서 찾아 링크를 붙여 넣어 주세요.</div><button class="btn sub2" onclick="ytSearch($('sq').value)">유튜브에서 찾기</button>`;return}
+      items=(j.items||[]).filter(x=>x.id&&x.id.videoId).map(x=>({id:x.id.videoId,t:unent(x.snippet.title),a:unent(x.snippet.channelTitle)}));
+      try{sessionStorage.setItem(ck,JSON.stringify(items))}catch(e){}}
+    catch(e){box.innerHTML='<div class="empty" style="padding:20px">인터넷 연결을 확인해 주세요</div>';return}}
+  SR=items;drawResults()}
+function inCtx(id){const [t,a,b]=SC.split(':');
+  if(t==='mood')return moodCfg(a).mine.some(x=>x.id===id)||moodAll(a).def.some(x=>x.id===id);
+  if(t==='list')return(S.lists[a]||{tracks:[]}).tracks.some(x=>x.id===id);
+  if(t==='gift')return G&&G.s.some(x=>x[0]===id);return false}
+function drawResults(){const link=SC.startsWith('link:');
+  $('sr').innerHTML=SR.length?SR.map((x,i)=>{const has=inCtx(x.id);return`<div class="pk"><div class="th" style="background-image:url(${th(x.id)})"></div><b style="white-space:normal;line-height:1.3;max-height:2.6em;overflow:hidden">${esc(x.t)}<br><span style="font-weight:400;font-size:11px;color:var(--tx3)">${esc(x.a)}</span></b><button class="need" style="color:${has?'var(--tx3)':'#111'};background:${has?'transparent':'#fff'};border-color:${has?'var(--line)':'#fff'}" onclick="pickResult(${i})">${link?'연결':has?'담김':'담기'}</button></div>`}).join(''):'<div class="empty" style="padding:20px">찾은 곡이 없어요</div>'}
+function pickResult(i){const x=SR[i],[t,a,b]=SC.split(':');
+  if(t==='link'){const c=moodCfg(a),m=c.mine[+b];if(!m)return;c.off=c.off.filter(o=>o!=='n:'+m.t);m.id=x.id;m.a=x.a;m.auto=0;lkOpen=-1;save();renderHome();toast('연결했어요. 이제 재생돼요');return editMood(a,1)}
+  if(inCtx(x.id))return toast('이미 담긴 곡이에요');
+  if(t==='mood'){moodCfg(a).mine.unshift({id:x.id,t:x.t,a:x.a});save();renderHome()}
+  else if(t==='list'){addTrack(+a,x)}
+  else if(t==='gift'){if(G.s.length>=5)return toast('선물은 5곡까지예요');G.s.push([x.id,x.t])}
+  toast('담았어요');const y=$('sheet').scrollTop;drawResults();$('sheet').scrollTop=y}
+function searchBack(){const [t,a]=SC.split(':');if(t==='mood'||t==='link')editMood(a,1);else if(t==='list')openList(+a,1);else drawGift()}
+
 /* ───── 바닥 창 ───── */
 function sheet(html,keep){$('sheetBody').innerHTML=html;if($('sheet').classList.contains('on')){if(!keep)$('sheet').scrollTop=0;return}$('dim').classList.add('on');$('sheet').classList.add('on');$('sheet').scrollTop=0;pushH({s:1})}
 function closeSheet(fromPop){if(!$('sheet').classList.contains('on'))return;$('dim').classList.remove('on');$('sheet').classList.remove('on');if(!fromPop)backH()}
@@ -590,16 +629,16 @@ function makeList(after){const n=$('nlName').value.trim();if(!n)return toast('�
 function parseId(u){u=(u||'').trim();let m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];if(/^[\w-]{11}$/.test(u))return u;return null}
 async function lookup(id){try{const r=await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${id}&format=json`);if(r.ok){const j=await r.json();return{t:j.title,a:j.author_name}}}catch(e){}return null}
 function openList(i,keep){const l=S.lists[i];if(!l)return;sheet(`<h3><b>${esc(l.name)}</b></h3><p class="sub">${l.tracks.length}곡</p>
-  <div class="fld"><label>유튜브 링크 붙여 넣기</label><input id="addUrl" placeholder="https://youtu.be/…" inputmode="url"></div>
-  <div class="btns" style="margin:-2px 0 16px"><button class="btn sub2" onclick="ytSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>유튜브에서 찾기</button><button class="btn" onclick="addUrl(${i})">목록에 추가</button></div>
-  <p class="hint">유튜브에서 곡을 찾은 뒤 「공유 → 링크 복사」해서 여기에 붙여 넣으세요</p>
+  <div class="fld"><label>곡 담기</label><input id="addUrl" placeholder="노래 제목 또는 유튜브 링크"></div>
+  <div class="btns" style="margin:-2px 0 16px"><button class="btn sub2" onclick="openSearch('list:${i}',$('addUrl').value)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>곡 검색</button><button class="btn" onclick="addUrl(${i})">목록에 추가</button></div>
+  <p class="hint">칸에 제목을 적고 「곡 검색」을 누르거나, 유튜브 링크를 붙여 넣고 「목록에 추가」를 누르세요</p>
   ${l.tracks.length?`<button class="btn" style="margin-bottom:14px" onclick="closeSheet();setTimeout(()=>playList(${i},0),250)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>전체 재생</button>`:''}
   <div class="pick">${l.tracks.map((t,j)=>`<div class="pk"><div class="th" style="background-image:url(${th(t.id)})" onclick="closeSheet();setTimeout(()=>playList(${i},${j}),250)"></div><b onclick="closeSheet();setTimeout(()=>playList(${i},${j}),250)">${esc(t.t)}</b><button class="x" onclick="delTrack(${i},${j})" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>
   <button class="mitem" onclick="renameList(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>이름 바꾸기</button>
   <button class="mitem" onclick="giftList(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 6.2h19V9h-19zM12 6.2v14.3"/></svg>이 목록 선물하기 (앞 5곡)</button>
   <button class="mitem red" onclick="delList(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/></svg>목록 지우기</button>`,keep)}
 function ytSearch(q){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q||'노래'),'_blank')}
-async function addUrl(i){const id=parseId($('addUrl').value);if(!id)return toast('유튜브 링크를 확인해 주세요');
+async function addUrl(i){const v=$('addUrl').value.trim(),id=parseId(v);if(!id){if(v)return openSearch('list:'+i,v);return toast('유튜브 링크를 확인해 주세요')}
   if(S.lists[i].tracks.some(t=>t.id===id))return toast('이미 담긴 곡이에요');
   const info=await lookup(id);addTrack(i,{id,t:info?info.t:'새로 담은 곡',a:info?info.a:'',auto:info?0:1});toast('목록에 담았어요');openListRe(i)}
 function openListRe(i){const y=$('sheet').scrollTop;openList(i,1);$('sheet').scrollTop=y}
@@ -629,8 +668,9 @@ function drawGift(){const T=THEMES[G.th];
   const html=`<h3><b>음악</b> 선물 만들기</h3><p class="sub">곡을 고르고 마음을 적어 링크로 보내요</p>
   <div class="fld"><label>보낼 곡 (최대 5곡)</label></div>
   <div class="pick">${G.s.map((s,j)=>`<div class="pk"><div class="th" style="background-image:url(${th(s[0])})"></div><b>${esc(s[1])}</b><button class="x" onclick="G.s.splice(${j},1);keepGift()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>
-  ${G.s.length<5?`<div class="two" style="margin-bottom:6px"><div class="fld" style="margin:0;grid-column:1/3"><input id="gUrl" placeholder="유튜브 링크 붙여 넣기" inputmode="url"></div></div>
-  <div class="btns" style="margin:0 0 6px"><button class="btn sub2" onclick="pickFrom()">내 곡에서 고르기</button><button class="btn sub2" onclick="giftAddUrl()">링크로 추가</button></div>`:''}
+  ${G.s.length<5?`<div class="two" style="margin-bottom:6px"><div class="fld" style="margin:0;grid-column:1/3"><input id="gUrl" placeholder="노래 제목 또는 유튜브 링크"></div></div>
+  <div class="btns" style="margin:0 0 6px"><button class="btn sub2" onclick="syncGift();openSearch('gift',$('gUrl').value)">${SRCH}곡 검색</button><button class="btn sub2" onclick="pickFrom()">내 곡에서 고르기</button></div>
+  <button class="btn sub2" onclick="giftAddUrl()" style="height:42px;font-size:13px">링크로 추가</button>`:''}
   <div style="height:14px"></div>
   <div class="two"><div class="fld"><label>받는 분</label><input id="gTo" maxlength="20" placeholder="예: 엄마" value="${esc(G.to)}"></div>
   <div class="fld"><label>보내는 사람</label><input id="gFr" maxlength="20" placeholder="예: 막내" value="${esc(G.fr)}"></div></div>
@@ -643,7 +683,7 @@ function drawGift(){const T=THEMES[G.th];
   if($('sheet').classList.contains('on'))$('sheetBody').innerHTML=html;else sheet(html)}
 function syncGift(){if(!$('gTo'))return;G.to=$('gTo').value.trim();G.fr=$('gFr').value.trim();G.m=$('gM').value;G.d=$('gD').value}
 function keepGift(){syncGift();const y=$('sheet').scrollTop;drawGift();$('sheet').scrollTop=y}
-async function giftAddUrl(){const id=parseId($('gUrl').value);if(!id)return toast('유튜브 링크를 확인해 주세요');if(G.s.some(s=>s[0]===id))return toast('이미 고른 곡이에요');
+async function giftAddUrl(){const v=$('gUrl').value.trim(),id=parseId(v);if(!id){if(v){syncGift();return openSearch('gift',v)}return toast('유튜브 링크를 확인해 주세요')}if(G.s.some(s=>s[0]===id))return toast('이미 고른 곡이에요');
   const info=await lookup(id);G.s.push([id,info?info.t:'선물 음악']);keepGift()}
 function pickFrom(){syncGift();const pool=[];const seen={};
   [...Q,...S.recent,...S.lists.flatMap(l=>l.tracks)].forEach(t=>{if(t&&!seen[t.id]){seen[t.id]=1;pool.push(t)}});
