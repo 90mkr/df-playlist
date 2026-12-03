@@ -893,7 +893,7 @@ function giftCurrent(){const c=curVideo();if(!c)return toast('곡이 재생된 �
 function giftList(i){const l=S.lists[i];closeSheet();setTimeout(()=>openGiftMaker({s:l.tracks.slice(0,5).map(t=>[t.id,t.t])}),300)}
 async function shareSong(){const c=curVideo();if(!c)return;const url='https://youtu.be/'+c.id;if(navigator.share){try{await navigator.share({title:c.t,url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(e){}}}
 
-/* ───── AI 노래 선물 (일레븐랩스 작곡) ───── */
+/* ───── AI 노래 선물 (구글 리리아 작곡) ───── */
 const SONG_API='https://asia-northeast3-df-playlist.cloudfunctions.net/song';
 const SONG_PRICE=4900, SONG_TRIES=3; // 첫 곡 1번 + 다시 만들기 2번
 const SITU=[['bd','생일'],['ch','응원'],['lv','사랑'],['th','감사'],['cf','위로'],['cg','축하']];
@@ -955,7 +955,7 @@ function drawAi(){let h='';
    <div class="price"><div><b>${SONG_PRICE.toLocaleString()}원</b><span>노래 한 곡 · 약 2분</span></div>
     <ul><li>마음에 안 들면 <b>다시 만들기 2번</b></li><li>만든 노래 중 하나 골라 선물</li><li>광고 없이 바로 재생</li></ul></div>
    <button class="btn" onclick="aiPay()">${SONG_PRICE.toLocaleString()}원 결제하고 노래 만들기</button>
-   <p class="hint" style="text-align:center;margin-top:10px">AI가 부르는 노래예요. 개인 선물용으로 써 주세요</p>`}
+   <p class="hint" style="text-align:center;margin-top:10px">AI가 만들어 부르는 노래예요.<br>개인 선물용이라 음원 사이트 등록이나 판매는 할 수 없어요</p>`}
   else{const busy=A.busy;h=`<h3><b>${esc(bare(A.to)||'선물')}</b>${hasB(bare(A.to))?'을':'를'} 위한 노래</h3><p class="sub">${busy?'노래를 만들고 있어요. 1~2분 걸려요':'들어 보고 가장 좋은 버전을 골라 선물하세요'}</p>${steps}
    ${busy?`<div class="amaking"><div class="eq">${'<i></i>'.repeat(9)}</div><b>작곡 중…</b><span>창을 닫아도 선물함에 남아 있어요</span></div>`:''}
    <div class="avers">${A.v.map((u,i)=>`<div class="av ${A.pick===i?'on':''}" onclick="aiPick(${i})"><button class="pp" onclick="event.stopPropagation();aiPlay(${i})" id="aPP${i}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg></button><div><b>버전 ${i+1}</b><span>${A.pick===i?'이 노래로 선물해요':'눌러서 고르기'}</span></div><i class="ck"></i></div>`).join('')}</div>
@@ -972,7 +972,7 @@ async function aiOrder(){const code=($('aCode')||{}).value||'';if(!code.trim())r
   try{const j=await songCall({act:'order',code:code.trim()});A.id=j.order;A.left=j.left;A.step=3;A.v=[];A.pick=-1;aiSave();drawAi();aiMake()}
   catch(e){toast(e.message==='code'?'시험 코드가 맞지 않아요':'작곡 서버를 연결하는 중이에요. 조금만 기다려 주세요')}}
 async function aiMake(){if(A.busy||A.left<=0)return;A.busy=true;drawAi();const p=parseLy(A.ly),md=(MOODS2.find(x=>x[0]===A.mood)||MOODS2[0])[2];
-  try{const j=await songCall({act:'make',order:A.id,ly:p,styles:md,vo:A.vo});A.v.push(j.url);A.left=j.left;if(A.pick<0)A.pick=A.v.length-1;toast('노래가 나왔어요')}
+  try{const j=await songCall({act:'make',order:A.id,ly:p,md:A.mood,vo:A.vo});A.v.push(j.url);A.left=j.left;if(A.pick<0)A.pick=A.v.length-1;toast('노래가 나왔어요')}
   catch(e){toast(e.message==='none'?'만들 수 있는 횟수를 다 썼어요':'노래를 만들지 못했어요. 횟수는 줄지 않았어요')}
   A.busy=false;aiSave();if($('sheet').classList.contains('on'))drawAi()}
 let aAud=null;
@@ -998,7 +998,7 @@ function showGift(g,preview,fromBox){
     ${envHTML(T,true)}
     <div class="tap" id="tapTx">봉투를 눌러 열어 보세요</div>
     <div class="card" id="gcard" style="display:none;background:${T.bg};color:${T.tx}">
-      ${g.au?`<div class="aiw" style="background:${T.ac}"><button class="aip" id="aiP" onclick="gvAud()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg></button><div class="ait"><small>AI가 부른 노래</small><b>${esc(g.ti||'당신을 위한 노래')}</b><div class="aibar"><i id="aiBar"></i></div></div><div class="eq" id="aiEq">${'<i></i>'.repeat(5)}</div></div>`:`<div class="cvid"><div id="gyt"></div></div>`}
+      ${g.au?`<div class="aiw" style="background:${T.ac}"><button class="aip" id="aiP" onclick="gvAud()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg></button><div class="ait"><small>AI가 부른 선물 노래 · 개인 감상용</small><b>${esc(g.ti||'당신을 위한 노래')}</b><div class="aibar"><i id="aiBar"></i></div></div><div class="eq" id="aiEq">${'<i></i>'.repeat(5)}</div></div>`:`<div class="cvid"><div id="gyt"></div></div>`}
       <div class="cb"><div class="cto" style="color:${T.ac}">TO. ${esc(g.to||'당신')}</div>
       <div class="cmsg">${esc(g.m)}</div><div class="cfr">— ${esc(g.fr||'')}</div>${g.ly?`<details class="cly"><summary style="color:${T.ac}">가사 보기</summary><div>${esc(g.ly).replace(/\[(.+?)\]/g,'<em>$1</em>')}</div></details>`:''}
       ${g.s.length>1?`<div class="csongs">${g.s.map((s,j)=>`<button onclick="gvPlay(${j})" style="color:${T.tx}"><svg viewBox="0 0 24 24" fill="${T.ac}"><path d="M7 5.5v13l11-6.5z"/></svg>${esc(s[1])}</button>`).join('')}</div>`:''}</div>
